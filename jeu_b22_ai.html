@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בִּינָה מְלָאכוּתִית — B2.2 משחק אינטראקטיבי</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@300;400;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parch: #f5edd6;
+    --parch-dark: #e8d9b5;
+    --parch-deep: #d4c090;
+    --ink: #2c1a0e;
+    --ink-light: #5c3d1e;
+    --ink-faint: #8b6340;
+    --red: #8b1a1a;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --green: #2d6a2d;
+    --blue: #1a3a6b;
+    --shadow: rgba(44,26,14,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #2c1a0e;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(90,50,10,0.4) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(60,30,5,0.4) 0%, transparent 60%);
+    min-height: 100vh;
+    font-family: 'Crimson Pro', serif;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* PARCHEMIN TEXTURE */
+  .parchment {
+    background: var(--parch);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    border: 3px solid var(--parch-deep);
+    border-radius: 4px;
+    box-shadow: 0 4px 24px var(--shadow), inset 0 0 40px rgba(180,140,60,0.08);
+  }
+
+  /* HEADER */
+  .header {
+    width: 100%;
+    max-width: 860px;
+    padding: 28px 36px 20px;
+    text-align: center;
+    border-bottom: 2px solid var(--parch-deep);
+    margin-bottom: 0;
+  }
+
+  .header h1 {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--red);
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+  }
+
+  .header .subtitle {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.05rem;
+    color: var(--ink-faint);
+    font-style: italic;
+    margin-top: 6px;
+  }
+
+  .header .level-badge {
+    display: inline-block;
+    background: var(--red);
+    color: var(--parch);
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    padding: 3px 14px;
+    border-radius: 2px;
+    margin-top: 10px;
+    text-transform: uppercase;
+  }
+
+  /* SCORE BAR */
+  .score-bar {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 36px;
+    border-bottom: 1px solid var(--parch-deep);
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 0.9rem;
+    color: var(--ink-light);
+    gap: 20px;
+  }
+
+  .score-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .score-item .val {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--red);
+  }
+
+  .score-item .lbl {
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.05em;
+  }
+
+  .progress-wrap {
+    flex: 1;
+    height: 8px;
+    background: var(--parch-deep);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 0 10px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  /* NAVIGATION TABS */
+  .tabs {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    border-bottom: 2px solid var(--parch-deep);
+    padding: 0 24px;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-faint);
+    padding: 10px 16px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+
+  .tab:hover { color: var(--ink); }
+  .tab.active {
+    color: var(--red);
+    border-bottom-color: var(--red);
+  }
+
+  /* MAIN CONTENT */
+  .content {
+    width: 100%;
+    max-width: 860px;
+    padding: 28px 36px 36px;
+  }
+
+  /* ===== SECTION: VOCABULAIRE ===== */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-title {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--red);
+    margin-bottom: 18px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--parch-deep);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title .icon { font-size: 1.1rem; }
+
+  /* VOCAB GRID */
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .vocab-card {
+    background: var(--parch-dark);
+    border: 1px solid var(--parch-deep);
+    border-radius: 4px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .vocab-card:hover {
+    background: #e0ceaa;
+    box-shadow: 0 2px 8px var(--shadow);
+    transform: translateY(-1px);
+  }
+
+  .vocab-card .heb {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--ink);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .vocab-card .cat {
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: 'Crimson Pro', serif;
+  }
+
+  .vocab-card .fr {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    color: var(--blue);
+    font-size: 0.92rem;
+    margin-top: 4px;
+    display: none;
+  }
+
+  .vocab-card.revealed .fr { display: block; }
+
+  .vocab-card .audio-btn {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--gold);
+    padding: 2px 4px;
+    transition: transform 0.15s;
+  }
+
+  .vocab-card .audio-btn:hover { transform: scale(1.2); }
+
+  /* TEXTS DISPLAY */
+  .text-block {
+    background: var(--parch-dark);
+    border: 1px solid var(--parch-deep);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+
+  .text-block .text-num {
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.75rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .text-block .heb-text {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .text-block .heb-text .word-hl {
+    background: rgba(184,134,11,0.18);
+    border-radius: 2px;
+    padding: 0 2px;
+    cursor: pointer;
+    border-bottom: 1px dotted var(--gold);
+    transition: background 0.2s;
+  }
+
+  .text-block .heb-text .word-hl:hover {
+    background: rgba(184,134,11,0.35);
+  }
+
+  .text-block .fr-text {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    color: var(--blue);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    border-top: 1px dashed var(--parch-deep);
+    padding-top: 10px;
+    display: none;
+  }
+
+  .text-block.show-fr .fr-text { display: block; }
+
+  .text-block .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* ===== SECTION: RECONSTITUER ===== */
+  .recon-block {
+    background: var(--parch-dark);
+    border: 1px solid var(--parch-deep);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+
+  .recon-block .recon-num {
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.75rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .recon-block .instruction {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 0.88rem;
+    color: var(--ink-faint);
+    margin-bottom: 14px;
+    font-style: italic;
+  }
+
+  /* DROP ZONE */
+  .drop-zone {
+    min-height: 52px;
+    background: rgba(255,255,255,0.4);
+    border: 2px dashed var(--parch-deep);
+    border-radius: 4px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 12px;
+    transition: border-color 0.2s, background 0.2s;
+    direction: rtl;
+    min-height: 60px;
+  }
+
+  .drop-zone.drag-over {
+    border-color: var(--gold);
+    background: rgba(184,134,11,0.08);
+  }
+
+  .drop-zone.correct {
+    border-color: var(--green);
+    background: rgba(45,106,45,0.08);
+  }
+
+  .drop-zone.incorrect {
+    border-color: var(--red);
+    background: rgba(139,26,26,0.08);
+  }
+
+  .drop-zone .placeholder {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    color: var(--ink-faint);
+    font-size: 0.88rem;
+    opacity: 0.6;
+  }
+
+  /* TILES */
+  .tiles-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    direction: rtl;
+    min-height: 44px;
+    margin-bottom: 10px;
+  }
+
+  .tile {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--parch);
+    border: 1.5px solid var(--parch-deep);
+    border-radius: 3px;
+    padding: 5px 11px;
+    cursor: grab;
+    user-select: none;
+    transition: all 0.15s;
+    box-shadow: 0 1px 3px var(--shadow);
+  }
+
+  .tile:hover {
+    background: #e0ceaa;
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 3px 8px var(--shadow);
+  }
+
+  .tile.dragging {
+    opacity: 0.5;
+    cursor: grabbing;
+  }
+
+  .tile.placed {
+    background: rgba(45,106,45,0.12);
+    border-color: var(--green);
+    cursor: pointer;
+  }
+
+  .tile.placed:hover {
+    background: rgba(139,26,26,0.12);
+    border-color: var(--red);
+    transform: none;
+  }
+
+  /* RESULT DISPLAY */
+  .result-line {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--ink);
+    direction: rtl;
+    margin-top: 8px;
+    display: none;
+  }
+
+  .result-line.show { display: block; }
+
+  .result-line .correct-word {
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  /* ===== SECTION: QUIZ ===== */
+  .quiz-card {
+    background: var(--parch-dark);
+    border: 1px solid var(--parch-deep);
+    border-radius: 4px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-card .question {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 20px;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .quiz-card .question .heb-q {
+    font-size: 1.5rem;
+    color: var(--red);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--ink);
+    background: var(--parch);
+    border: 1.5px solid var(--parch-deep);
+    border-radius: 3px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    background: #e0ceaa;
+    border-color: var(--gold);
+  }
+
+  .choice-btn.correct-ans {
+    background: rgba(45,106,45,0.15);
+    border-color: var(--green);
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .choice-btn.wrong-ans {
+    background: rgba(139,26,26,0.1);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    text-align: center;
+    margin-top: 16px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    min-height: 28px;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.ok { color: var(--green); }
+  .feedback.ko { color: var(--red); }
+
+  /* BILAN */
+  .bilan-box {
+    background: var(--parch-dark);
+    border: 2px solid var(--parch-deep);
+    border-radius: 4px;
+    padding: 28px 32px;
+    text-align: center;
+    display: none;
+  }
+
+  .bilan-box.show { display: block; }
+
+  .bilan-box .bilan-score {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+
+  .bilan-box .bilan-msg {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--ink-faint);
+    margin-bottom: 20px;
+  }
+
+  .error-list {
+    text-align: right;
+    border-top: 1px dashed var(--parch-deep);
+    padding-top: 16px;
+    margin-top: 8px;
+  }
+
+  .error-list .error-title {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+
+  .error-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px dotted var(--parch-deep);
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    gap: 16px;
+  }
+
+  .error-item .heb-e { font-weight: 600; color: var(--red); }
+  .error-item .fr-e { font-style: italic; color: var(--blue); font-family: 'Crimson Pro', serif; }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 7px 18px;
+    border-radius: 2px;
+    border: 1.5px solid;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--red);
+    color: var(--parch);
+    border-color: var(--red);
+  }
+
+  .btn-primary:hover {
+    background: #6b1212;
+    border-color: #6b1212;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink-light);
+    border-color: var(--parch-deep);
+  }
+
+  .btn-secondary:hover {
+    background: var(--parch-dark);
+    border-color: var(--ink-faint);
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: var(--parch);
+    border-color: var(--gold);
+  }
+
+  .btn-gold:hover { background: #8b6508; border-color: #8b6508; }
+
+  .btn-audio {
+    background: var(--blue);
+    color: var(--parch);
+    border-color: var(--blue);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-audio:hover { background: #0f2550; }
+
+  /* ORNAMENT */
+  .ornament {
+    text-align: center;
+    color: var(--gold);
+    font-size: 1.1rem;
+    letter-spacing: 0.5em;
+    opacity: 0.5;
+    margin: 12px 0;
+  }
+
+  /* TOOLTIP */
+  .tooltip-popup {
+    position: fixed;
+    background: var(--ink);
+    color: var(--parch);
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.9rem;
+    font-style: italic;
+    padding: 6px 14px;
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.2s;
+    max-width: 280px;
+    text-align: center;
+  }
+
+  .tooltip-popup.show { opacity: 1; }
+
+  /* CATEGORY LEGEND */
+  .cat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+    direction: rtl;
+  }
+
+  .cat-pill {
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .cat-pill.פעלים { background: rgba(139,26,26,0.1); color: var(--red); border-color: var(--red); }
+  .cat-pill.שמות { background: rgba(26,58,107,0.1); color: var(--blue); border-color: var(--blue); }
+  .cat-pill.תואר { background: rgba(45,106,45,0.1); color: var(--green); border-color: var(--green); }
+  .cat-pill.קישור { background: rgba(184,134,11,0.1); color: var(--gold); border-color: var(--gold); }
+  .cat-pill.סלנג { background: rgba(100,50,150,0.1); color: #6a3296; border-color: #6a3296; }
+  .cat-pill.ביטויים { background: rgba(44,26,14,0.1); color: var(--ink-light); border-color: var(--ink-light); }
+
+  .cat-pill.active { opacity: 1; }
+  .cat-pill.inactive { opacity: 0.35; }
+
+  /* BADGE CAT on card */
+  .badge-cat {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 1px 6px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    font-family: 'Crimson Pro', serif;
+  }
+
+  .badge-פעלים { background: rgba(139,26,26,0.12); color: var(--red); }
+  .badge-שמות { background: rgba(26,58,107,0.12); color: var(--blue); }
+  .badge-תואר { background: rgba(45,106,45,0.12); color: var(--green); }
+  .badge-קישור { background: rgba(184,134,11,0.12); color: var(--gold); }
+  .badge-סלנג { background: rgba(100,50,150,0.12); color: #6a3296; }
+  .badge-ביטויים { background: rgba(44,26,14,0.12); color: var(--ink-light); }
+
+  /* RECON STATUS */
+  .recon-status {
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--ink-faint);
+    margin-top: 6px;
+  }
+
+  .recon-status.ok { color: var(--green); font-weight: 600; }
+  .recon-status.ko { color: var(--red); }
+
+  @media (max-width: 600px) {
+    .content { padding: 18px 18px 28px; }
+    .score-bar { padding: 10px 18px; }
+    .header { padding: 20px 18px 16px; }
+    .tabs { padding: 0 10px; }
+    .tab { padding: 8px 10px; font-size: 0.8rem; }
+    .choices { grid-template-columns: 1fr; }
+    .vocab-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="parchment" style="width:100%;max-width:860px;">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>בִּינָה מְלָאכוּתִית — B2.2</h1>
+    <div class="subtitle">Intelligence Artificielle · Jeu pédagogique interactif</div>
+    <div class="level-badge">עברית מתקדמת · Hébreu avancé</div>
+  </div>
+
+  <!-- SCORE BAR -->
+  <div class="score-bar">
+    <div class="score-item">
+      <span class="val" id="sc-score">0</span>
+      <span class="lbl">נקודות</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="score-item">
+      <span class="val" id="sc-correct">0</span>
+      <span class="lbl">נכון ✓</span>
+    </div>
+    <div class="score-item">
+      <span class="val" id="sc-wrong">0</span>
+      <span class="lbl">שגוי ✗</span>
+    </div>
+    <div class="score-item">
+      <span class="val" id="sc-streak">0</span>
+      <span class="lbl">רצף 🔥</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="showSection('vocab')">📖 אוצר מילים</div>
+    <div class="tab" onclick="showSection('textes')">📜 טקסטים</div>
+    <div class="tab" onclick="showSection('recon')">🧩 לְשַׁחְזֵר</div>
+    <div class="tab" onclick="showSection('quiz')">❓ חידון</div>
+    <div class="tab" onclick="showSection('bilan')">📊 בִּילָן</div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ===== SECTION: VOCABULAIRE ===== -->
+    <div class="section active" id="sec-vocab">
+      <div class="section-title"><span class="icon">📖</span> אוצר מילים — Vocabulaire thématique</div>
+      <div class="cat-legend" id="cat-legend"></div>
+      <div class="vocab-grid" id="vocab-grid"></div>
+      <div class="ornament">✦ ✦ ✦</div>
+      <div style="text-align:center;margin-top:10px;">
+        <button class="btn btn-secondary" onclick="revealAll()">גלה הכל — Révéler toutes les traductions</button>
+        <button class="btn btn-primary" style="margin-right:10px" onclick="hideAll()">הסתר — Masquer</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: TEXTES ===== -->
+    <div class="section" id="sec-textes">
+      <div class="section-title"><span class="icon">📜</span> הטקסטים — Les textes</div>
+      <div id="texts-container"></div>
+    </div>
+
+    <!-- ===== SECTION: RECONSTITUER ===== -->
+    <div class="section" id="sec-recon">
+      <div class="section-title"><span class="icon">🧩</span> לְשַׁחְזֵר — Reconstituer les phrases</div>
+      <p style="font-family:'Crimson Pro',serif;font-style:italic;color:var(--ink-faint);font-size:0.92rem;margin-bottom:18px;">
+        גְּרֹר אֶת הַמִּלִּים לַסֵּדֶר הַנָּכוֹן · Glisser les tuiles dans le bon ordre
+      </p>
+      <div id="recon-container"></div>
+      <div style="text-align:center;margin-top:16px;">
+        <button class="btn btn-primary" onclick="checkAllRecon()">בְּדֹק — Vérifier tout</button>
+        <button class="btn btn-secondary" style="margin-right:10px" onclick="resetAllRecon()">אָפֵס — Réinitialiser</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: QUIZ ===== -->
+    <div class="section" id="sec-quiz">
+      <div class="section-title"><span class="icon">❓</span> חִידוֹן — Quiz de traduction</div>
+      <div id="quiz-container"></div>
+      <div class="bilan-box" id="quiz-bilan">
+        <div class="bilan-score" id="quiz-bilan-score">—</div>
+        <div class="bilan-msg" id="quiz-bilan-msg">—</div>
+        <div class="error-list" id="quiz-error-list"></div>
+        <button class="btn btn-primary" style="margin-top:16px" onclick="restartQuiz()">שוב — Rejouer</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: BILAN ===== -->
+    <div class="section" id="sec-bilan">
+      <div class="section-title"><span class="icon">📊</span> בִּילָן כּוֹלֵל — Bilan global</div>
+      <div id="bilan-global"></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /parchment -->
+
+<div class="tooltip-popup" id="tooltip"></div>
+
+<script>
+// ============================================================
+// DATA — 29 MOTS CERTIFIÉS B2.2 THÈME IA
+// ============================================================
+const VOCAB = [
+  // VERBES
+  { heb: "לְהַטְמִיעַ", nikoud: "לְהַטְמִיעַ", fr: "assimiler", cat: "פעלים", n: 1 },
+  { heb: "לְהַעֲצִים", nikoud: "לְהַעֲצִים", fr: "renforcer", cat: "פעלים", n: 3 },
+  { heb: "לְהַמְחִישׁ", nikoud: "לְהַמְחִישׁ", fr: "illustrer", cat: "פעלים", n: 6 },
+  { heb: "לְחוֹלֵל", nikoud: "לְחוֹלֵל", fr: "engendrer", cat: "פעלים", n: 10 },
+  { heb: "לְהָפִיק", nikoud: "לְהָפִיק", fr: "produire / extraire", cat: "פעלים", n: 16 },
+  { heb: "לְהַתְווֹת", nikoud: "לְהַתְווֹת", fr: "tracer / esquisser", cat: "פעלים", n: 29 },
+  // NOMS
+  { heb: "מְגַמָּה", nikoud: "מְגַמָּה", fr: "tendance", cat: "שמות", n: 2 },
+  { heb: "הַשְׁלָכוֹת", nikoud: "הַשְׁלָכוֹת", fr: "conséquences", cat: "שמות", n: 5 },
+  { heb: "פּוֹטֶנְצִיאַל", nikoud: "פּוֹטֶנְצִיאַל", fr: "potentiel", cat: "שמות", n: 7 },
+  { heb: "פַּעַר", nikoud: "פַּעַר", fr: "écart", cat: "שמות", n: 22 },
+  { heb: "חָזוֹן", nikoud: "חָזוֹן", fr: "vision", cat: "שמות", n: 29 },
+  // ADJECTIFS
+  { heb: "שָׁנוּי בְּמַחְלוֹקֶת", nikoud: "שָׁנוּי בְּמַחְלוֹקֶת", fr: "controversé", cat: "תואר", n: 2 },
+  { heb: "תַּקְדִּימִי", nikoud: "תַּקְדִּימִי", fr: "sans précédent", cat: "תואר", n: 10 },
+  { heb: "פּוֹטֶנְצִיאָלִי", nikoud: "פּוֹטֶנְצִיאָלִי", fr: "potentiel (adj.)", cat: "תואר", n: 14 },
+  { heb: "מוּפְשָׁט", nikoud: "מוּפְשָׁט", fr: "abstrait", cat: "תואר", n: 19 },
+  // LIAISONS
+  { heb: "יִתְרָה מִכָּךְ", nikoud: "יִתְרָה מִכָּךְ", fr: "de plus / en outre", cat: "קישור", n: 2 },
+  { heb: "מֵאִידָךְ", nikoud: "מֵאִידָךְ", fr: "d'un autre côté", cat: "קישור", n: 3 },
+  { heb: "עַל אַחַת כַּמָּה וְכַמָּה", nikoud: "עַל אַחַת כַּמָּה וְכַמָּה", fr: "à plus forte raison", cat: "קישור", n: 9 },
+  { heb: "לְפִיכָךְ", nikoud: "לְפִיכָךְ", fr: "par conséquent", cat: "קישור", n: 15 },
+  // SLANG
+  { heb: "תַּכְלִיס", nikoud: "תַּכְלִיס", fr: "concrètement / en vrai", cat: "סלנג", n: 6 },
+  { heb: "חַי בְּסֶרֶט", nikoud: "חַי בְּסֶרֶט", fr: "déconnecté / il rêve", cat: "סלנג", n: 9 },
+  { heb: "אֵשׁ", nikoud: "אֵשׁ", fr: "super / génial (feu !)", cat: "סלנג", n: 10 },
+  // EXPRESSIONS
+  { heb: "אֵין הַנַּחְתּוֹם מֵעִיד עַל עִיסָּתוֹ", nikoud: "אֵין הַנַּחְתּוֹם מֵעִיד עַל עִיסָּתוֹ", fr: "on ne peut être juge et partie", cat: "ביטויים", n: 3 },
+  { heb: "אֶבֶן נֶגֶף", nikoud: "אֶבֶן נֶגֶף", fr: "un obstacle", cat: "ביטויים", n: 9 },
+  { heb: "יֵשׁ רַגְלַיִם לַדָּבָר", nikoud: "יֵשׁ רַגְלַיִם לַדָּבָר", fr: "il y a des raisons de croire", cat: "ביטויים", n: 13 },
+  { heb: "מֵעֵז יָצָא מָתוֹק", nikoud: "מֵעֵז יָצָא מָתוֹק", fr: "un bien sorti d'un mal", cat: "ביטויים", n: 15 },
+  { heb: "נִכְנַס בְּעֹבִי הַקּוֹרָה", nikoud: "נִכְנַס בְּעֹבִי הַקּוֹרָה", fr: "approfondir le sujet", cat: "ביטויים", n: 16 },
+  { heb: "בְּכֹבֶד רֹאשׁ", nikoud: "בְּכֹבֶד רֹאשׁ", fr: "avec sérieux", cat: "ביטויים", n: 19 },
+  { heb: "לְלֹא כַּחַל וְשָׂרַק", nikoud: "לְלֹא כַּחַל וְשָׂרַק", fr: "sans fioritures / tel quel", cat: "ביטויים", n: 20 },
+];
+
+// ============================================================
+// TEXTS
+// ============================================================
+const TEXTS = [
+  {
+    num: "טקסט 1",
+    title: "מָהִי הַבִּינָה הַמְּלָאכוּתִית؟",
+    titleFr: "Qu'est-ce que l'IA ?",
+    heb: "הַבִּינָה הַמְּלָאכוּתִית <hl>חוֹלֶלֶת</hl> <hl>מְגַמָּה</hl> <hl>תַּקְדִּימִית</hl> בְּכָל תְּחוּמֵי הַחַיִּים. <hl>לְלֹא כַּחַל וְשָׂרַק</hl> — הַ<hl>פּוֹטֶנְצִיאַל</hl> שֶׁלָּהּ עֲצוּם, אֲבָל הַ<hl>הַשְׁלָכוֹת</hl> עֲדַיִין <hl>שְׁנוּיוֹת בְּמַחְלוֹקֶת</hl>. <hl>יֵשׁ רַגְלַיִם לַדָּבָר</hl> שֶׁהִיא מְשַׁנָּה אֶת הַחֶבְרָה לְלֹא הֶחֱזֵר — <hl>לְפִיכָךְ</hl>, מִן הָרָאוּי לְ<hl>הִיכָּנֵס בְּעֹבִי הַקּוֹרָה</hl> וְלִבְחֹן זֹאת <hl>בְּכֹבֶד רֹאשׁ</hl>.",
+    fr: "L'intelligence artificielle engendre une tendance sans précédent dans tous les domaines de la vie. Sans fioritures — son potentiel est immense, mais ses conséquences restent controversées. Il y a des raisons de croire qu'elle transforme la société de façon irréversible — par conséquent, il convient d'approfondir le sujet et de l'examiner avec sérieux."
+  },
+  {
+    num: "טקסט 2",
+    title: "פַּעַר הַגִּילָאִים",
+    titleFr: "L'écart entre les générations",
+    heb: "<hl>תַּכְלִיס</hl> — הַ<hl>פַּעַר</hl> בֵּין הַדּוֹרוֹת בְּשִׁמּוּשׁ בַּבִּינָה הַמְּלָאכוּתִית הוּא <hl>מוּפְשָׁט</hl> אֲבָל מוּחָשִׁי. הַצְּעִירִים <hl>מַטְמִיעִים</hl> אוֹתָהּ בְּקַלּוּת <hl>אֵשׁ</hl> — <hl>עַל אַחַת כַּמָּה וְכַמָּה</hl> כְּשֶׁמְּדוּבָּר בַּדּוֹר שֶׁגָּדַל עִם מָסָכִים. <hl>מֵאִידָךְ</hl>, הַמְּבֻגָּרִים — חָלֵק מֵהֶם <hl>חַיִּים בְּסֶרֶט</hl> וְרוֹאִים בָּהּ <hl>אֶבֶן נֶגֶף</hl>. <hl>יִתְרָה מִכָּךְ</hl>, <hl>אֵין הַנַּחְתּוֹם מֵעִיד עַל עִיסָּתוֹ</hl> — כָּל דּוֹר צָרִיךְ לְ<hl>הַתְווֹת</hl> אֶת דַּרְכּוֹ שֶׁלּוֹ.",
+    fr: "Concrètement — l'écart entre les générations dans l'usage de l'IA est abstrait mais tangible. Les jeunes l'assimilent facilement et avec enthousiasme — à plus forte raison quand il s'agit de la génération qui a grandi avec les écrans. D'un autre côté, les plus âgés — certains sont déconnectés de la réalité et y voient un obstacle. De plus, on ne peut être juge et partie — chaque génération doit tracer son propre chemin."
+  },
+  {
+    num: "טקסט 3",
+    title: "פִּתָּרוֹן נֵס אוֹ מִלְכֹּדֶת؟",
+    titleFr: "Solution miracle ou piège ?",
+    heb: "הַ<hl>חָזוֹן</hl> שֶׁל ה-AI כְּ\"פִּתָּרוֹן נֵס\" הוּא <hl>פּוֹטֶנְצִיאָלִי</hl> אֲבָל מְסֻכָּן. <hl>מֵעֵז יָצָא מָתוֹק</hl> — הַבִּינָה הַמְּלָאכוּתִית אָכֵן <hl>מְמַחֶשֶׁת</hl> אֶת מַה שֶּׁנִּרְאָה בְּלָתִּי אֶפְשָׁרִי. אֲבָל <hl>תַּכְלִיס</hl>, מִי שֶׁמַּאֲמִין שֶׁהִיא תִּפְתֹּר הַכֹּל — <hl>חַי בְּסֶרֶט</hl>! <hl>לְפִיכָךְ</hl> <hl>יִתְרָה מִכָּךְ</hl>, הַ<hl>הַשְׁלָכוֹת</hl> הַחֶבְרָתִיּוֹת דּוֹרְשׁוֹת מִמֶּנּוּ לְ<hl>הַעֲצִים</hl> אֶת הַבִּקּוֹרֶת, לֹא לְהַחְלִישָׁהּ.",
+    fr: "La vision de l'IA comme 'solution miracle' est potentielle mais dangereuse. Un bien est sorti d'un mal — l'IA illustre effectivement ce qui semblait impossible. Mais concrètement, celui qui croit qu'elle résoudra tout — est complètement déconnecté ! Par conséquent et de plus, les conséquences sociales nous demandent de renforcer l'esprit critique, pas de l'affaiblir."
+  },
+  {
+    num: "טקסט 4",
+    title: "מוּסִיקָה וְאִינְטֶרַקְצְיָה אָדָם-מְכוֹנָה",
+    titleFr: "Musique et interaction Homme-Machine",
+    heb: "בְּמוּסִיקָה, הַבִּינָה הַמְּלָאכוּתִית <hl>מְפִיקָה</hl> כְּבָר יְצִירוֹת מַדְהִימוֹת. הִיא מְסֻגֶּלֶת לְ<hl>הַתְווֹת</hl> מַנְגִינוֹת חֲדָשׁוֹת שֶׁ<hl>מְמַחִישׁוֹת</hl> אֶת הַ<hl>חָזוֹן</hl> הַיּוֹצְרָתִי שֶׁל הָאָדָם — <hl>יִתְרָה מִכָּךְ</hl>, הִיא <hl>מַעֲצִימָה</hl> אוֹתוֹ מֵעֵבֶר לִגְבוּלוֹת הַטֶּכְנִיִּים. אֲבָל <hl>תַּכְלִיס</hl> — הַנְּגִיעָה הָאֱנוֹשִׁית, הָרֶגֶשׁ — אֵלֶּה הַ<hl>פַּעַר</hl> שֶׁאַף <hl>מְגַמָּה</hl> לֹא תְּגַשֵּׁר עָלָיו לְגַמְרֵי. <hl>לְפִיכָךְ</hl>, הֶעָתִיד אֵינוֹ אָדָם מוּל מְכוֹנָה — אֶלָּא אָדָם עִם מְכוֹנָה.",
+    fr: "En musique, l'IA produit déjà des œuvres époustouflantes. Elle est capable d'esquisser de nouvelles mélodies qui illustrent la vision créatrice de l'homme — de plus, elle le renforce au-delà des limites techniques. Mais concrètement — la touche humaine, l'émotion — voilà l'écart qu'aucune tendance ne comblera jamais complètement. Par conséquent, l'avenir n'est pas l'homme contre la machine — mais l'homme avec la machine."
+  }
+];
+
+// ============================================================
+// PHRASES FOR RECONSTITUTION (one per text, key sentence)
+// ============================================================
+const RECON_SENTENCES = [
+  {
+    num: "משפט 1",
+    label: "טקסט 1 — מהות ה-AI",
+    words: ["הַבִּינָה", "הַמְּלָאכוּתִית", "חוֹלֶלֶת", "מְגַמָּה", "תַּקְדִּימִית", "בְּכָל", "תְּחוּמֵי", "הַחַיִּים"],
+    fr: "L'intelligence artificielle engendre une tendance sans précédent dans tous les domaines de la vie."
+  },
+  {
+    num: "משפט 2",
+    label: "טקסט 2 — פַּעַר הַגִּילָאִים",
+    words: ["הַצְּעִירִים", "מַטְמִיעִים", "אוֹתָהּ", "בְּקַלּוּת", "עַל", "אַחַת", "כַּמָּה", "וְכַמָּה"],
+    fr: "Les jeunes l'assimilent facilement, à plus forte raison."
+  },
+  {
+    num: "משפט 3",
+    label: "טקסט 3 — פִּתָּרוֹן נֵס",
+    words: ["מִי", "שֶׁמַּאֲמִין", "שֶׁהִיא", "תִּפְתֹּר", "הַכֹּל", "—", "חַי", "בְּסֶרֶט"],
+    fr: "Celui qui croit qu'elle résoudra tout — est complètement déconnecté !"
+  },
+  {
+    num: "משפט 4",
+    label: "טקסט 4 — מוּסִיקָה",
+    words: ["הֶעָתִיד", "אֵינוֹ", "אָדָם", "מוּל", "מְכוֹנָה", "אֶלָּא", "אָדָם", "עִם", "מְכוֹנָה"],
+    fr: "L'avenir n'est pas l'homme contre la machine — mais l'homme avec la machine."
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let score = 0, correct = 0, wrong = 0, streak = 0;
+let quizErrors = [];
+let quizIndex = 0;
+let quizDone = false;
+let quizQuestions = [];
+let activeCats = new Set(["פעלים","שמות","תואר","קישור","סלנג","ביטויים"]);
+let reconState = {}; // { sentenceIdx: [placed words] }
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = () => {
+  buildVocabGrid();
+  buildCatLegend();
+  buildTexts();
+  buildRecon();
+  buildQuiz();
+  buildBilan();
+};
+
+// ============================================================
+// AUDIO
+// ============================================================
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = "he-IL";
+  utt.rate = 0.85;
+  utt.pitch = 1;
+  speechSynthesis.speak(utt);
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.tab');
+  const map = ['vocab','textes','recon','quiz','bilan'];
+  tabs[map.indexOf(id)].classList.add('active');
+  if (id === 'bilan') buildBilan();
+}
+
+// ============================================================
+// SCORE
+// ============================================================
+function updateScore() {
+  document.getElementById('sc-score').textContent = score;
+  document.getElementById('sc-correct').textContent = correct;
+  document.getElementById('sc-wrong').textContent = wrong;
+  document.getElementById('sc-streak').textContent = streak;
+  const total = correct + wrong;
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ============================================================
+// VOCAB GRID
+// ============================================================
+function buildCatLegend() {
+  const cats = ["פעלים","שמות","תואר","קישור","סלנג","ביטויים"];
+  const labels = { "פעלים":"Verbes","שמות":"Noms","תואר":"Adjectifs","קישור":"Liaisons","סלנג":"Slang","ביטויים":"Expressions" };
+  const el = document.getElementById('cat-legend');
+  cats.forEach(c => {
+    const pill = document.createElement('span');
+    pill.className = `cat-pill ${c} active`;
+    pill.textContent = `${c} · ${labels[c]}`;
+    pill.addEventListener('click', () => toggleCat(c, pill));
+    el.appendChild(pill);
+  });
+}
+
+function toggleCat(cat, pill) {
+  if (activeCats.has(cat)) {
+    activeCats.delete(cat);
+    pill.classList.remove('active');
+    pill.classList.add('inactive');
+  } else {
+    activeCats.add(cat);
+    pill.classList.add('active');
+    pill.classList.remove('inactive');
+  }
+  buildVocabGrid();
+}
+
+function buildVocabGrid() {
+  const grid = document.getElementById('vocab-grid');
+  grid.innerHTML = '';
+  VOCAB.filter(w => activeCats.has(w.cat)).forEach((w, i) => {
+    const card = document.createElement('div');
+    card.className = 'vocab-card';
+    card.id = `vcard-${i}`;
+    card.innerHTML = `
+      <button class="audio-btn" onclick="event.stopPropagation();speak('${w.nikoud}')" title="Écouter">🔊</button>
+      <span class="heb">${w.nikoud}</span>
+      <div>
+        <span class="badge-cat badge-${w.cat}">${w.cat} n°${w.n}</span>
+      </div>
+      <div class="fr">${w.fr}</div>
+    `;
+    card.addEventListener('click', () => {
+      card.classList.toggle('revealed');
+      speak(w.nikoud);
+    });
+    // tooltip
+    card.addEventListener('mouseenter', (e) => showTooltip(e, w.fr));
+    card.addEventListener('mouseleave', hideTooltip);
+    grid.appendChild(card);
+  });
+}
+
+function revealAll() {
+  document.querySelectorAll('.vocab-card').forEach(c => c.classList.add('revealed'));
+}
+
+function hideAll() {
+  document.querySelectorAll('.vocab-card').forEach(c => c.classList.remove('revealed'));
+}
+
+// ============================================================
+// TOOLTIP
+// ============================================================
+function showTooltip(e, text) {
+  const t = document.getElementById('tooltip');
+  t.textContent = text;
+  t.classList.add('show');
+  t.style.left = (e.clientX + 12) + 'px';
+  t.style.top = (e.clientY - 32) + 'px';
+}
+
+function hideTooltip() {
+  document.getElementById('tooltip').classList.remove('show');
+}
+
+// ============================================================
+// TEXTS
+// ============================================================
+function buildTexts() {
+  const c = document.getElementById('texts-container');
+  TEXTS.forEach((t, i) => {
+    const block = document.createElement('div');
+    block.className = 'text-block';
+    block.id = `tblock-${i}`;
+
+    // Parse highlighted words
+    const hebHtml = t.heb.replace(/<hl>(.*?)<\/hl>/g, (_, word) => {
+      const clean = word.replace(/[<>]/g, '');
+      return `<span class="word-hl" onclick="speak('${clean}')" title="Cliquer pour écouter">${word}</span>`;
+    });
+
+    block.innerHTML = `
+      <div class="text-num">${t.num} — ${t.titleFr}</div>
+      <div style="font-family:'Noto Serif Hebrew',serif;font-weight:700;font-size:1rem;color:var(--red);margin-bottom:10px;">${t.title}</div>
+      <div class="heb-text" dir="rtl">${hebHtml}</div>
+      <div class="fr-text">${t.fr}</div>
+      <div class="btn-row">
+        <button class="btn btn-audio" onclick="speakText(${i})">🔊 הַקְשֵׁב — Écouter</button>
+        <button class="btn btn-secondary" onclick="toggleFr(${i})">🇫🇷 תַּרְגּוּם — Traduction</button>
+      </div>
+    `;
+    c.appendChild(block);
+
+    if (i < TEXTS.length - 1) {
+      const orn = document.createElement('div');
+      orn.className = 'ornament';
+      orn.textContent = '✦';
+      c.appendChild(orn);
+    }
+  });
+}
+
+function speakText(i) {
+  const rawText = TEXTS[i].heb.replace(/<[^>]+>/g, '');
+  speak(rawText);
+}
+
+function toggleFr(i) {
+  document.getElementById(`tblock-${i}`).classList.toggle('show-fr');
+}
+
+// ============================================================
+// RECONSTITUTION
+// ============================================================
+function buildRecon() {
+  const c = document.getElementById('recon-container');
+  c.innerHTML = '';
+  RECON_SENTENCES.forEach((s, si) => {
+    reconState[si] = [];
+    const shuffled = [...s.words].sort(() => Math.random() - 0.5);
+
+    const block = document.createElement('div');
+    block.className = 'recon-block';
+    block.innerHTML = `
+      <div class="recon-num">${s.num} — ${s.label}</div>
+      <div class="instruction">גְּרֹר אֶת הַמִּלִּים לַסֵּדֶר הַנָּכוֹן ·  Glisser dans le bon ordre</div>
+      <div style="font-family:'Crimson Pro',serif;font-style:italic;color:var(--blue);font-size:0.88rem;margin-bottom:10px;">🇫🇷 ${s.fr}</div>
+      <div class="drop-zone" id="drop-${si}" ondragover="allowDrop(event)" ondrop="dropTile(event,${si})">
+        <span class="placeholder">↙ שחרר כאן — Déposer ici</span>
+      </div>
+      <div class="tiles-pool" id="pool-${si}"></div>
+      <div class="recon-status" id="recon-status-${si}"></div>
+    `;
+    c.appendChild(block);
+
+    // Build tiles
+    const pool = block.querySelector(`#pool-${si}`);
+    shuffled.forEach((w, wi) => {
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.textContent = w;
+      tile.draggable = true;
+      tile.dataset.word = w;
+      tile.dataset.si = si;
+      tile.dataset.wi = wi;
+      tile.id = `tile-${si}-${wi}`;
+      tile.addEventListener('dragstart', dragStart);
+      tile.addEventListener('click', () => clickTilePool(tile, si));
+      pool.appendChild(tile);
+    });
+  });
+}
+
+let draggedTile = null;
+
+function dragStart(e) {
+  draggedTile = e.target;
+  e.target.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+function allowDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+
+function dropTile(e, si) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (!draggedTile) return;
+  placeTileInZone(draggedTile, si);
+  draggedTile.classList.remove('dragging');
+  draggedTile = null;
+}
+
+function clickTilePool(tile, si) {
+  placeTileInZone(tile, si);
+}
+
+function placeTileInZone(tile, si) {
+  const zone = document.getElementById(`drop-${si}`);
+  const ph = zone.querySelector('.placeholder');
+  if (ph) ph.remove();
+
+  const newTile = tile.cloneNode(true);
+  newTile.className = 'tile placed';
+  newTile.draggable = false;
+  newTile.addEventListener('click', () => returnTileToPool(newTile, tile, si));
+  zone.appendChild(newTile);
+
+  tile.style.visibility = 'hidden';
+  tile.style.pointerEvents = 'none';
+}
+
+function returnTileToPool(placedTile, origTile, si) {
+  placedTile.remove();
+  origTile.style.visibility = 'visible';
+  origTile.style.pointerEvents = 'auto';
+
+  const zone = document.getElementById(`drop-${si}`);
+  if (zone.querySelectorAll('.tile').length === 0) {
+    const ph = document.createElement('span');
+    ph.className = 'placeholder';
+    ph.textContent = '↙ שחרר כאן — Déposer ici';
+    zone.appendChild(ph);
+  }
+  document.getElementById(`recon-status-${si}`).textContent = '';
+  zone.classList.remove('correct', 'incorrect');
+}
+
+function checkAllRecon() {
+  RECON_SENTENCES.forEach((s, si) => {
+    const zone = document.getElementById(`drop-${si}`);
+    const placed = Array.from(zone.querySelectorAll('.tile.placed')).map(t => t.textContent);
+    const status = document.getElementById(`recon-status-${si}`);
+    zone.classList.remove('correct', 'incorrect');
+
+    if (placed.length === 0) {
+      status.textContent = '⚠️ ריק — Vide';
+      status.className = 'recon-status ko';
+      return;
+    }
+
+    const isCorrect = placed.join(' ') === s.words.join(' ');
+    if (isCorrect) {
+      zone.classList.add('correct');
+      status.textContent = '✓ נָכוֹן — Correct !';
+      status.className = 'recon-status ok';
+      score += 10; correct++; streak++;
+    } else {
+      zone.classList.add('incorrect');
+      status.textContent = `✗ לֹא נָכוֹן · Correct: ${s.words.join(' ')}`;
+      status.className = 'recon-status ko';
+      wrong++; streak = 0;
+    }
+    updateScore();
+  });
+}
+
+function resetAllRecon() {
+  buildRecon();
+  RECON_SENTENCES.forEach((_, si) => {
+    const zone = document.getElementById(`drop-${si}`);
+    if (zone) {
+      zone.classList.remove('correct', 'incorrect');
+      const st = document.getElementById(`recon-status-${si}`);
+      if (st) st.textContent = '';
+    }
+  });
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function buildQuiz() {
+  // Generate 15 questions: heb → fr
+  const shuffled = [...VOCAB].sort(() => Math.random() - 0.5).slice(0, 15);
+  quizQuestions = shuffled.map(w => {
+    const wrong3 = VOCAB.filter(v => v.heb !== w.heb)
+      .sort(() => Math.random() - 0.5).slice(0, 3);
+    const choices = [w, ...wrong3].sort(() => Math.random() - 0.5);
+    return { word: w, choices };
+  });
+  quizIndex = 0;
+  quizDone = false;
+  quizErrors = [];
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const c = document.getElementById('quiz-container');
+  c.innerHTML = '';
+  document.getElementById('quiz-bilan').classList.remove('show');
+
+  if (quizIndex >= quizQuestions.length) {
+    showQuizBilan();
+    return;
+  }
+
+  const q = quizQuestions[quizIndex];
+  const card = document.createElement('div');
+  card.className = 'quiz-card';
+
+  const pct = Math.round((quizIndex / quizQuestions.length) * 100);
+
+  card.innerHTML = `
+    <div style="font-family:'Crimson Pro',serif;font-size:0.8rem;color:var(--ink-faint);text-align:center;margin-bottom:12px;">
+      שְׁאֵלָה ${quizIndex+1} / ${quizQuestions.length}
+      <div style="height:4px;background:var(--parch-deep);border-radius:2px;margin-top:6px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width 0.4s;"></div>
+      </div>
+    </div>
+    <div class="question">
+      <span class="heb-q">${q.word.nikoud}</span>
+      <span class="badge-cat badge-${q.word.cat}">${q.word.cat} n°${q.word.n}</span>
+    </div>
+    <button class="btn btn-audio" style="margin:0 auto 16px;display:flex;" onclick="speak('${q.word.nikoud}')">🔊 הַקְשֵׁב</button>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="quiz-feedback"></div>
+  `;
+  c.appendChild(card);
+
+  const choicesEl = document.getElementById('choices');
+  q.choices.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = ch.fr;
+    btn.addEventListener('click', () => answerQuiz(ch, q, btn));
+    choicesEl.appendChild(btn);
+  });
+}
+
+function answerQuiz(chosen, q, btn) {
+  const allBtns = document.querySelectorAll('.choice-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('quiz-feedback');
+  fb.classList.add('show');
+
+  if (chosen.heb === q.word.heb) {
+    btn.classList.add('correct-ans');
+    fb.textContent = '✓ נָכוֹן — Bravo !';
+    fb.className = 'feedback show ok';
+    score += 5; correct++; streak++;
+  } else {
+    btn.classList.add('wrong-ans');
+    // Highlight correct
+    allBtns.forEach(b => { if (b.textContent === q.word.fr) b.classList.add('correct-ans'); });
+    fb.textContent = `✗ שְׁגִיאָה — Correct : ${q.word.fr}`;
+    fb.className = 'feedback show ko';
+    wrong++; streak = 0;
+    quizErrors.push(q.word);
+  }
+  updateScore();
+
+  setTimeout(() => {
+    quizIndex++;
+    renderQuizQuestion();
+  }, 1500);
+}
+
+function showQuizBilan() {
+  const bilan = document.getElementById('quiz-bilan');
+  bilan.classList.add('show');
+  const total = quizQuestions.length;
+  const ok = total - quizErrors.length;
+  const pct = Math.round((ok / total) * 100);
+
+  document.getElementById('quiz-bilan-score').textContent = `${ok} / ${total} — ${pct}%`;
+
+  let msg = '';
+  if (pct >= 90) msg = '🏆 מְצוּיָן — Excellent !';
+  else if (pct >= 70) msg = '👍 טוֹב מְאוֹד — Très bien !';
+  else if (pct >= 50) msg = '📖 עוֹד קְצָת — Encore un peu d\'effort !';
+  else msg = '💪 הֲמִשֵׁךְ לִלְמוֹד — Continue à étudier !';
+  document.getElementById('quiz-bilan-msg').textContent = msg;
+
+  const errList = document.getElementById('quiz-error-list');
+  errList.innerHTML = '';
+  if (quizErrors.length > 0) {
+    const title = document.createElement('div');
+    title.className = 'error-title';
+    title.textContent = `שְׁגִיאוֹת (${quizErrors.length}) — Erreurs à revoir :`;
+    errList.appendChild(title);
+    quizErrors.forEach(w => {
+      const item = document.createElement('div');
+      item.className = 'error-item';
+      item.innerHTML = `
+        <span class="heb-e">${w.nikoud}</span>
+        <button class="btn btn-audio" style="padding:3px 8px;font-size:0.78rem;" onclick="speak('${w.nikoud}')">🔊</button>
+        <span class="fr-e">${w.fr}</span>
+        <span class="badge-cat badge-${w.cat}">${w.cat}</span>
+      `;
+      errList.appendChild(item);
+    });
+  }
+}
+
+function restartQuiz() {
+  buildQuiz();
+}
+
+// ============================================================
+// BILAN GLOBAL
+// ============================================================
+function buildBilan() {
+  const c = document.getElementById('bilan-global');
+  const total = correct + wrong;
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+  c.innerHTML = `
+    <div class="bilan-box show">
+      <div class="bilan-score">${score} נְקוּדּוֹת</div>
+      <div style="font-family:'Noto Serif Hebrew',serif;font-size:1.5rem;font-weight:700;color:var(--ink);margin-bottom:4px;">
+        ${correct} / ${total} — ${pct}%
+      </div>
+      <div class="bilan-msg">
+        ${pct >= 80 ? '🏆 מְצוּיָן — Performance excellente !' :
+          pct >= 60 ? '👍 טוֹב — Bon travail !' :
+          pct > 0 ? '📖 הֲמִשֵׁךְ — Continue à progresser !' :
+          '🎯 הַתְחֵל לִשְׂחַק — Commence à jouer !'}
+      </div>
+      <div style="margin:20px 0;padding:16px;background:var(--parch-dark);border-radius:4px;border:1px solid var(--parch-deep);">
+        <div style="font-family:'Noto Serif Hebrew',serif;font-size:0.9rem;font-weight:700;color:var(--ink);margin-bottom:12px;text-align:right;">
+          סִיכּוּם לְפִי קְטֵגוֹרְיָה — Résumé par catégorie :
+        </div>
+        ${["פעלים","שמות","תואר","קישור","סלנג","ביטויים"].map(cat => {
+          const count = VOCAB.filter(v => v.cat === cat).length;
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dotted var(--parch-deep);">
+            <span class="badge-cat badge-${cat}">${cat}</span>
+            <span style="font-family:'Crimson Pro',serif;font-size:0.9rem;color:var(--ink-faint);">${count} מִלִּים</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="showSection('vocab')">📖 אוצר מילים</button>
+        <button class="btn btn-gold" onclick="showSection('recon')">🧩 לְשַׁחְזֵר</button>
+        <button class="btn btn-secondary" onclick="restartQuiz();showSection('quiz')">❓ חידון חָדָשׁ</button>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// DRAG END cleanup
+// ============================================================
+document.addEventListener('dragend', (e) => {
+  e.target.classList.remove('dragging');
+  document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+  draggedTile = null;
+});
+</script>
+</body>
+</html>

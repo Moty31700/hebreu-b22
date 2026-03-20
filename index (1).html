@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2c1a0e">
+<title>עברית B2.2 — בינה מלאכותית</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@400;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+<script>
+// ============================================================
+// DÉTECTION AUTOMATIQUE — redirige sans attendre
+// ============================================================
+(function() {
+  const ua = navigator.userAgent;
+  const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  const isTablet = /iPad/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/i.test(ua));
+  if (isMobile || isTablet) {
+    window.location.replace('hebreu_b22_pwa.html');
+  }
+})();
+</script>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #2c1a0e;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Crimson Pro', serif;
+    padding: 24px;
+  }
+
+  .card {
+    background: #f5edd6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    border-radius: 12px;
+    padding: 40px 36px;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    border: 2px solid #cdb97a;
+    text-align: center;
+  }
+
+  .icon-heb {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    color: #b8860b;
+    line-height: 1;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 8px rgba(44,26,14,0.2);
+  }
+
+  h1 {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #8b1a1a;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-style: italic;
+    color: #8b6340;
+    font-size: 1rem;
+    margin-bottom: 20px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #8b1a1a;
+    color: #f5edd6;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 3px 12px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #cdb97a;
+    margin: 0 0 28px;
+  }
+
+  /* DÉTECTION en cours (mobile uniquement) */
+  .redirect-msg {
+    display: none;
+    background: rgba(139,26,26,0.08);
+    border: 1px solid #cdb97a;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 20px;
+    font-size: 0.88rem;
+    color: #5c3d1e;
+    font-style: italic;
+  }
+
+  .app-links {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .app-link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #e8d9b5;
+    border: 1.5px solid #cdb97a;
+    border-radius: 10px;
+    padding: 18px 20px;
+    text-decoration: none;
+    transition: all 0.2s;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .app-link:hover {
+    background: #ddd0a8;
+    border-color: #8b1a1a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(44,26,14,0.15);
+  }
+
+  .app-link:active {
+    transform: scale(0.98);
+  }
+
+  .app-link-icon { font-size: 2.4rem; flex-shrink: 0; }
+
+  .app-link-body { flex: 1; }
+
+  .app-link-title {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #2c1a0e;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .app-link-desc {
+    font-size: 0.8rem;
+    font-style: italic;
+    color: #8b6340;
+    line-height: 1.4;
+  }
+
+  .app-link-arrow {
+    font-size: 1.3rem;
+    color: #8b1a1a;
+    flex-shrink: 0;
+    font-weight: 700;
+  }
+
+  /* Badge recommandé */
+  .recommended {
+    background: #2d6a2d;
+    color: #f5edd6;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    font-family: 'Crimson Pro', serif;
+    display: inline-block;
+    margin-top: 3px;
+  }
+
+  .install-tip {
+    background: rgba(44,26,14,0.05);
+    border: 1px solid #cdb97a;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.8rem;
+    color: #5c3d1e;
+    line-height: 1.7;
+    text-align: left;
+    margin-bottom: 22px;
+  }
+
+  .install-tip strong { color: #8b1a1a; }
+
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .stat { text-align: center; }
+
+  .stat-val {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #8b1a1a;
+    display: block;
+  }
+
+  .stat-lbl {
+    font-size: 0.7rem;
+    color: #8b6340;
+    font-style: italic;
+  }
+
+  .footer {
+    margin-top: 16px;
+    font-size: 0.7rem;
+    color: #8b6340;
+    font-style: italic;
+    border-top: 1px dashed #cdb97a;
+    padding-top: 14px;
+  }
+
+  /* Spinner de redirection */
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid #cdb97a;
+    border-top-color: #8b1a1a;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="icon-heb">ע</div>
+  <h1>בִּינָה מְלָאכוּתִית</h1>
+  <div class="subtitle">Intelligence Artificielle · Hébreu B2.2</div>
+  <div class="badge">עברית מתקדמת · Niveau avancé</div>
+  <hr class="divider">
+
+  <!-- Message redirection (affiché si JS lent) -->
+  <div class="redirect-msg" id="redirect-msg">
+    📱 Redirection vers l'application mobile… <span class="spinner"></span>
+  </div>
+
+  <div class="app-links">
+
+    <!-- MOBILE / TABLET -->
+    <a class="app-link" href="hebreu_b22_pwa.html" id="link-mobile">
+      <span class="app-link-icon">📱</span>
+      <div class="app-link-body">
+        <span class="app-link-title">Application Mobile</span>
+        <span class="app-link-desc">
+          iPhone · iPad · Android<br>
+          Installable sur l'écran d'accueil · Fonctionne hors-ligne
+        </span>
+        <span class="recommended">✓ Recommandé mobile</span>
+      </div>
+      <span class="app-link-arrow">→</span>
+    </a>
+
+    <!-- DESKTOP -->
+    <a class="app-link" href="jeu_b22_ai.html" id="link-desktop">
+      <span class="app-link-icon">💻</span>
+      <div class="app-link-body">
+        <span class="app-link-title">Version Ordinateur</span>
+        <span class="app-link-desc">
+          Mac · PC · Glisser-déposer<br>
+          Interface plein écran optimisée bureau
+        </span>
+        <span class="recommended" style="background:#1a3a6b;">✓ Recommandé desktop</span>
+      </div>
+      <span class="app-link-arrow">→</span>
+    </a>
+
+  </div>
+
+  <div class="install-tip">
+    <strong>📲 Installer sur iPhone / iPad :</strong><br>
+    Safari → bouton Partager ⬆️ → « Sur l'écran d'accueil »<br>
+    <strong>📱 Installer sur Android :</strong><br>
+    Chrome → bannière automatique → Installer
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="stat-val">29</span><span class="stat-lbl">מִלִּים · Mots</span></div>
+    <div class="stat"><span class="stat-val">4</span><span class="stat-lbl">טְקֵסְטִים · Textes</span></div>
+    <div class="stat"><span class="stat-val">6</span><span class="stat-lbl">קְטֵגוֹרְיוֹת · Catégories</span></div>
+    <div class="stat"><span class="stat-val">B2.2</span><span class="stat-lbl">רָמָה · Niveau</span></div>
+  </div>
+
+  <div class="footer">
+    Développé avec Claude · Anthropic · Mars 2026<br>
+    <a href="https://Moty31700.github.io/hebreu-b22/" style="color:#8b6340;">github.io/hebreu-b22</a>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DÉTECTION AVANCÉE côté JS (complète la redirection HEAD)
+// ============================================================
+(function() {
+  const ua = navigator.userAgent;
+  const w  = window.innerWidth;
+
+  const isMobile  = /Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  const isTablet  = /iPad/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/i.test(ua));
+  const isSmall   = w <= 1024;
+  const isTouch   = navigator.maxTouchPoints > 0;
+
+  if (isMobile || isTablet || (isSmall && isTouch)) {
+    // Affiche message de transition
+    document.getElementById('redirect-msg').style.display = 'block';
+    // Redirection immédiate
+    window.location.replace('hebreu_b22_pwa.html');
+  }
+})();
+</script>
+
+</body>
+</html>

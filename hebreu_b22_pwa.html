@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="עברית B2.2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2c1a0e">
+<meta name="description" content="בִּינָה מְלָאכוּתִית — Jeu pédagogique hébreu B2.2">
+
+<!-- PWA Manifest inline -->
+<script>
+const manifestData = {
+  name: "עברית B2.2 — בינה מלאכותית",
+  short_name: "עברית B2.2",
+  description: "Jeu pédagogique hébreu avancé — Intelligence Artificielle",
+  start_url: ".",
+  display: "standalone",
+  orientation: "portrait",
+  background_color: "#2c1a0e",
+  theme_color: "#2c1a0e",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%232c1a0e'/%3E%3Ctext x='96' y='130' font-size='110' text-anchor='middle' fill='%23d4a017'%3Eע%3C/text%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%232c1a0e'/%3E%3Ctext x='256' y='360' font-size='300' text-anchor='middle' fill='%23d4a017'%3Eע%3C/text%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+const link = document.createElement('link');
+link.rel = 'manifest';
+link.href = manifestURL;
+document.head.appendChild(link);
+</script>
+
+<!-- Apple Touch Icons SVG inline -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='32' fill='%232c1a0e'/%3E%3Ctext x='90' y='128' font-size='100' text-anchor='middle' fill='%23d4a017' font-family='serif'%3Eע%3C/text%3E%3C/svg%3E">
+
+<title>עברית B2.2 — בינה מלאכותית</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@300;400;600;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   CSS VARIABLES & RESET
+   ============================================================ */
+:root {
+  --parch: #f5edd6;
+  --parch-dark: #e8d9b5;
+  --parch-deep: #cdb97a;
+  --ink: #2c1a0e;
+  --ink-light: #5c3d1e;
+  --ink-faint: #8b6340;
+  --red: #8b1a1a;
+  --red-dark: #6b1212;
+  --gold: #b8860b;
+  --gold-light: #d4a017;
+  --green: #2d6a2d;
+  --blue: #1a3a6b;
+  --purple: #6a3296;
+  --bg: #2c1a0e;
+  --shadow-sm: 0 1px 4px rgba(44,26,14,0.15);
+  --shadow-md: 0 4px 16px rgba(44,26,14,0.2);
+  --shadow-lg: 0 8px 32px rgba(44,26,14,0.28);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-h: 64px;
+  --header-h: 120px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  height: 100%;
+  background: var(--bg);
+  font-family: 'Crimson Pro', serif;
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+  top: 0; left: 0;
+}
+
+/* ============================================================
+   APP SHELL
+   ============================================================ */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  height: -webkit-fill-available;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+#app-header {
+  background: linear-gradient(180deg, #1a0e06 0%, var(--bg) 100%);
+  padding: 14px 18px 10px;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(212,160,23,0.25);
+}
+
+.app-title {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: clamp(1.1rem, 4vw, 1.4rem);
+  font-weight: 900;
+  color: var(--gold-light);
+  letter-spacing: 0.03em;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.app-subtitle {
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.78rem;
+  color: rgba(212,160,23,0.6);
+  text-align: center;
+  font-style: italic;
+  margin-top: 2px;
+}
+
+/* SCORE ROW */
+.score-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin-top: 10px;
+  background: rgba(255,255,255,0.05);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  gap: 4px;
+}
+
+.sc-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.sc-val {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  line-height: 1;
+}
+
+.sc-lbl {
+  font-size: 0.6rem;
+  color: rgba(212,160,23,0.5);
+  letter-spacing: 0.04em;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+
+.sc-bar {
+  flex: 1;
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 0 6px;
+  align-self: center;
+}
+
+.sc-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--gold-light));
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+/* ============================================================
+   SCROLLABLE CONTENT
+   ============================================================ */
+#app-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  background: var(--parch);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+/* SECTIONS */
+.section { display: none; padding: 16px 14px 24px; }
+.section.active { display: block; }
+
+.section-heading {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--red);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--parch-deep);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+#app-nav {
+  display: flex;
+  background: #1a0e06;
+  border-top: 1px solid rgba(212,160,23,0.2);
+  flex-shrink: 0;
+  height: var(--nav-h);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 8px 4px;
+  transition: background 0.15s;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.nav-item:active { background: rgba(255,255,255,0.05); }
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 20%; right: 20%;
+  height: 2px;
+  background: var(--gold-light);
+  border-radius: 0 0 2px 2px;
+}
+
+.nav-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+  filter: grayscale(0.4);
+  transition: filter 0.2s, transform 0.2s;
+}
+
+.nav-item.active .nav-icon {
+  filter: none;
+  transform: scale(1.1);
+}
+
+.nav-label {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: 0.58rem;
+  color: rgba(212,160,23,0.45);
+  letter-spacing: 0.03em;
+  text-align: center;
+  transition: color 0.2s;
+}
+
+.nav-item.active .nav-label { color: var(--gold-light); }
+
+/* ============================================================
+   INSTALL BANNER
+   ============================================================ */
+#install-banner {
+  display: none;
+  background: linear-gradient(135deg, #2c1a0e, #4a2c10);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin: 0 14px 14px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+#install-banner.show { display: flex; align-items: center; gap: 12px; }
+
+.install-text {
+  flex: 1;
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.82rem;
+  color: var(--parch);
+  line-height: 1.4;
+}
+
+.install-text strong {
+  color: var(--gold-light);
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 2px;
+}
+
+.install-close {
+  background: none;
+  border: none;
+  color: rgba(245,237,214,0.5);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   VOCAB CARDS (mobile-optimized)
+   ============================================================ */
+.vocab-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  direction: rtl;
+}
+
+.filter-pill {
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1.5px solid;
+  cursor: pointer;
+  transition: all 0.2s;
+  touch-action: manipulation;
+}
+
+.fp-פעלים { background: rgba(139,26,26,0.1); color: var(--red); border-color: var(--red); }
+.fp-שמות { background: rgba(26,58,107,0.1); color: var(--blue); border-color: var(--blue); }
+.fp-תואר { background: rgba(45,106,45,0.1); color: var(--green); border-color: var(--green); }
+.fp-קישור { background: rgba(184,134,11,0.1); color: var(--gold); border-color: var(--gold); }
+.fp-סלנג { background: rgba(106,50,150,0.1); color: var(--purple); border-color: var(--purple); }
+.fp-ביטויים { background: rgba(44,26,14,0.1); color: var(--ink-light); border-color: var(--ink-light); }
+.filter-pill.off { opacity: 0.28; }
+
+.vocab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vcard {
+  background: var(--parch-dark);
+  border: 1.5px solid var(--parch-deep);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.18s;
+  box-shadow: var(--shadow-sm);
+  touch-action: manipulation;
+  position: relative;
+  overflow: hidden;
+}
+
+.vcard::before {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 4px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.vcard.cat-פעלים::before { background: var(--red); }
+.vcard.cat-שמות::before { background: var(--blue); }
+.vcard.cat-תואר::before { background: var(--green); }
+.vcard.cat-קישור::before { background: var(--gold); }
+.vcard.cat-סלנג::before { background: var(--purple); }
+.vcard.cat-ביטויים::before { background: var(--ink-light); }
+
+.vcard:active { transform: scale(0.98); background: #ddd0a8; }
+
+.vcard-audio {
+  background: var(--bg);
+  border: none;
+  border-radius: 50%;
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s;
+  touch-action: manipulation;
+  box-shadow: var(--shadow-sm);
+}
+
+.vcard-audio:active { transform: scale(0.9); }
+
+.vcard-body { flex: 1; min-width: 0; direction: rtl; }
+
+.vcard-heb {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: clamp(1rem, 3.5vw, 1.2rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+  display: block;
+}
+
+.vcard-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+
+.vcard-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: 'Crimson Pro', serif;
+}
+
+.badge-פעלים { background: rgba(139,26,26,0.12); color: var(--red); }
+.badge-שמות { background: rgba(26,58,107,0.12); color: var(--blue); }
+.badge-תואר { background: rgba(45,106,45,0.12); color: var(--green); }
+.badge-קישור { background: rgba(184,134,11,0.12); color: var(--gold); }
+.badge-סלנג { background: rgba(106,50,150,0.12); color: var(--purple); }
+.badge-ביטויים { background: rgba(44,26,14,0.12); color: var(--ink-light); }
+
+.vcard-fr {
+  font-family: 'Crimson Pro', serif;
+  font-style: italic;
+  color: var(--blue);
+  font-size: 0.9rem;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--parch-deep);
+  display: none;
+  direction: ltr;
+  text-align: left;
+}
+
+.vcard.open .vcard-fr { display: block; }
+
+.vcard-chevron {
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+
+.vcard.open .vcard-chevron { transform: rotate(180deg); }
+
+/* ============================================================
+   TEXTES
+   ============================================================ */
+.text-card {
+  background: var(--parch-dark);
+  border: 1.5px solid var(--parch-deep);
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.text-card-header {
+  background: rgba(44,26,14,0.06);
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid var(--parch-deep);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.text-card-title {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--red);
+  direction: rtl;
+}
+
+.text-card-subtitle {
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  font-style: italic;
+  direction: ltr;
+}
+
+.text-card-body { padding: 14px 16px; }
+
+.text-heb {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: clamp(0.9rem, 2.8vw, 1.05rem);
+  line-height: 2.0;
+  color: var(--ink);
+  direction: rtl;
+  text-align: right;
+}
+
+.word-hl {
+  background: rgba(184,134,11,0.15);
+  border-radius: 3px;
+  padding: 0 2px;
+  cursor: pointer;
+  border-bottom: 1px dotted var(--gold);
+  transition: background 0.15s;
+  touch-action: manipulation;
+}
+
+.word-hl:active { background: rgba(184,134,11,0.35); }
+
+.text-fr {
+  font-family: 'Crimson Pro', serif;
+  font-style: italic;
+  color: var(--blue);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  direction: ltr;
+  text-align: left;
+  border-top: 1px dashed var(--parch-deep);
+  padding-top: 10px;
+  margin-top: 10px;
+  display: none;
+}
+
+.text-fr.show { display: block; }
+
+.text-card-actions {
+  padding: 10px 16px 14px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   RECONSTITUER
+   ============================================================ */
+.recon-card {
+  background: var(--parch-dark);
+  border: 1.5px solid var(--parch-deep);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.recon-card-header {
+  background: rgba(44,26,14,0.06);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--parch-deep);
+}
+
+.recon-num {
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.recon-hint {
+  font-family: 'Crimson Pro', serif;
+  font-style: italic;
+  color: var(--blue);
+  font-size: 0.83rem;
+  margin-top: 3px;
+  direction: ltr;
+}
+
+.recon-body { padding: 12px 14px; }
+
+.drop-zone {
+  min-height: 56px;
+  background: rgba(255,255,255,0.45);
+  border: 2px dashed var(--parch-deep);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  direction: rtl;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.drop-zone.correct { border-color: var(--green); background: rgba(45,106,45,0.07); }
+.drop-zone.wrong { border-color: var(--red); background: rgba(139,26,26,0.07); }
+
+.dz-placeholder {
+  font-family: 'Crimson Pro', serif;
+  font-style: italic;
+  color: var(--ink-faint);
+  font-size: 0.82rem;
+  opacity: 0.6;
+  align-self: center;
+}
+
+.tiles-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  direction: rtl;
+  min-height: 38px;
+}
+
+.tile {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: clamp(0.82rem, 2.5vw, 0.95rem);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--parch);
+  border: 1.5px solid var(--parch-deep);
+  border-radius: 5px;
+  padding: 6px 12px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s;
+  box-shadow: var(--shadow-sm);
+  touch-action: manipulation;
+}
+
+.tile:active { transform: scale(0.95); background: #ddd0a8; }
+.tile.placed { background: rgba(45,106,45,0.12); border-color: var(--green); }
+.tile.placed:active { background: rgba(139,26,26,0.12); border-color: var(--red); }
+.tile.hidden { visibility: hidden; pointer-events: none; }
+
+.recon-status {
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.82rem;
+  margin-top: 6px;
+  font-style: italic;
+  color: var(--ink-faint);
+  min-height: 18px;
+}
+
+.recon-status.ok { color: var(--green); font-weight: 700; }
+.recon-status.ko { color: var(--red); }
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+.quiz-wrapper { max-width: 520px; margin: 0 auto; }
+
+.quiz-progress-bar {
+  height: 5px;
+  background: var(--parch-deep);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.quiz-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+.quiz-counter {
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.quiz-card {
+  background: var(--parch-dark);
+  border: 1.5px solid var(--parch-deep);
+  border-radius: var(--radius);
+  padding: 20px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-md);
+}
+
+.quiz-word {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  font-weight: 900;
+  color: var(--red);
+  text-align: center;
+  margin-bottom: 6px;
+  direction: rtl;
+  line-height: 1.3;
+}
+
+.quiz-badge-row {
+  text-align: center;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.quiz-audio-btn {
+  background: var(--bg);
+  border: none;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  color: var(--parch);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  touch-action: manipulation;
+  transition: transform 0.15s;
+}
+
+.quiz-audio-btn:active { transform: scale(0.95); }
+
+.choices-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.choice {
+  font-family: 'Crimson Pro', serif;
+  font-size: clamp(0.88rem, 2.8vw, 1rem);
+  font-style: italic;
+  color: var(--ink);
+  background: var(--parch);
+  border: 1.5px solid var(--parch-deep);
+  border-radius: var(--radius-sm);
+  padding: 12px 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.18s;
+  touch-action: manipulation;
+  line-height: 1.3;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.choice:active:not(:disabled) { transform: scale(0.97); background: #ddd0a8; }
+.choice.correct-ans { background: rgba(45,106,45,0.15); border-color: var(--green); color: var(--green); font-weight: 700; }
+.choice.wrong-ans { background: rgba(139,26,26,0.1); border-color: var(--red); color: var(--red); }
+
+.quiz-feedback {
+  text-align: center;
+  font-family: 'Crimson Pro', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  min-height: 26px;
+  margin-top: 12px;
+  display: none;
+}
+
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { color: var(--green); }
+.quiz-feedback.ko { color: var(--red); }
+
+/* BILAN QUIZ */
+.bilan-card {
+  background: var(--parch-dark);
+  border: 2px solid var(--parch-deep);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  text-align: center;
+  display: none;
+  box-shadow: var(--shadow-md);
+}
+
+.bilan-card.show { display: block; }
+
+.bilan-big {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: var(--red);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.bilan-pct {
+  font-family: 'Crimson Pro', serif;
+  font-size: 1.3rem;
+  color: var(--ink-light);
+  margin-bottom: 4px;
+}
+
+.bilan-msg {
+  font-family: 'Crimson Pro', serif;
+  font-style: italic;
+  color: var(--ink-faint);
+  font-size: 1rem;
+  margin-bottom: 18px;
+}
+
+.error-review {
+  text-align: right;
+  border-top: 1px dashed var(--parch-deep);
+  padding-top: 14px;
+  margin-top: 4px;
+}
+
+.error-review-title {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--red);
+  margin-bottom: 10px;
+  direction: rtl;
+}
+
+.err-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px dotted var(--parch-deep);
+  gap: 8px;
+  direction: rtl;
+}
+
+.err-heb {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--red);
+  flex-shrink: 0;
+}
+
+.err-fr {
+  font-family: 'Crimson Pro', serif;
+  font-style: italic;
+  color: var(--blue);
+  font-size: 0.85rem;
+  flex: 1;
+  direction: ltr;
+  text-align: left;
+}
+
+/* ============================================================
+   BILAN GLOBAL
+   ============================================================ */
+.global-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stat-box {
+  background: var(--parch-dark);
+  border: 1.5px solid var(--parch-deep);
+  border-radius: var(--radius);
+  padding: 14px 12px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-box .stat-val {
+  font-family: 'Noto Serif Hebrew', serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--red);
+  line-height: 1;
+}
+
+.stat-box .stat-lbl {
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  margin-top: 3px;
+  font-style: italic;
+}
+
+.cat-summary {
+  background: var(--parch-dark);
+  border: 1.5px solid var(--parch-deep);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.cat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px dotted var(--parch-deep);
+  direction: rtl;
+}
+
+.cat-row:last-child { border-bottom: none; }
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid;
+  cursor: pointer;
+  transition: all 0.18s;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.btn:active { transform: scale(0.96); }
+
+.btn-red { background: var(--red); color: var(--parch); border-color: var(--red); }
+.btn-red:active { background: var(--red-dark); }
+.btn-ghost { background: transparent; color: var(--ink-light); border-color: var(--parch-deep); }
+.btn-ghost:active { background: var(--parch-dark); }
+.btn-gold { background: var(--gold); color: var(--parch); border-color: var(--gold); }
+.btn-dark { background: var(--bg); color: var(--parch); border-color: var(--bg); font-size:0.8rem; padding:7px 12px; }
+.btn-full { width: 100%; justify-content: center; }
+
+/* ============================================================
+   ORNAMENT
+   ============================================================ */
+.ornament {
+  text-align: center;
+  color: var(--gold);
+  font-size: 0.9rem;
+  letter-spacing: 0.4em;
+  opacity: 0.4;
+  margin: 10px 0;
+}
+
+/* ============================================================
+   INSTALL INSTRUCTIONS (iOS)
+   ============================================================ */
+.ios-tip {
+  display: none;
+  background: rgba(44,26,14,0.08);
+  border: 1px solid var(--parch-deep);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.82rem;
+  color: var(--ink-light);
+  line-height: 1.5;
+  direction: ltr;
+}
+
+.ios-tip.show { display: block; }
+.ios-tip strong { color: var(--red); }
+
+/* ============================================================
+   LANDSCAPE TABLET
+   ============================================================ */
+@media (min-width: 768px) {
+  :root { --nav-h: 70px; }
+
+  .app-title { font-size: 1.5rem; }
+
+  .vocab-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .choices-grid { grid-template-columns: 1fr 1fr; }
+
+  .section { padding: 20px 24px 32px; }
+
+  .text-heb { font-size: 1.05rem; }
+}
+
+@media (min-width: 1024px) {
+  #app { max-width: 768px; margin: 0 auto; box-shadow: 0 0 60px rgba(0,0,0,0.5); }
+  body { display: flex; justify-content: center; }
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.section.active { animation: fadeSlideUp 0.25s ease both; }
+
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212,160,23,0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(212,160,23,0); }
+}
+
+.vcard-audio:active { animation: pulse-gold 0.4s ease; }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div id="app-header">
+    <div class="app-title">בִּינָה מְלָאכוּתִית — B2.2</div>
+    <div class="app-subtitle">Intelligence Artificielle · עברית מתקדמת</div>
+    <div class="score-row">
+      <div class="sc-item">
+        <span class="sc-val" id="sc-score">0</span>
+        <span class="sc-lbl">נקודות</span>
+      </div>
+      <div class="sc-bar"><div class="sc-bar-fill" id="sc-fill" style="width:0%"></div></div>
+      <div class="sc-item">
+        <span class="sc-val" id="sc-ok">0</span>
+        <span class="sc-lbl">✓ נכון</span>
+      </div>
+      <div class="sc-item">
+        <span class="sc-val" id="sc-ko">0</span>
+        <span class="sc-lbl">✗ שגוי</span>
+      </div>
+      <div class="sc-item">
+        <span class="sc-val" id="sc-streak">0</span>
+        <span class="sc-lbl">🔥 רצף</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL BANNER -->
+  <div id="install-banner">
+    <div class="install-text">
+      <strong>📲 Installer l'application</strong>
+      Ajouter à l'écran d'accueil pour utiliser hors-ligne
+    </div>
+    <button class="btn btn-gold" id="install-btn" style="flex-shrink:0;font-size:0.78rem;padding:7px 12px;">Installer</button>
+    <button class="install-close" id="install-close">✕</button>
+  </div>
+
+  <!-- SCROLLABLE CONTENT -->
+  <div id="app-content">
+
+    <!-- ===== VOCABULAIRE ===== -->
+    <div class="section active" id="sec-vocab">
+      <div class="section-heading">📖 אוצר מילים — Vocabulaire</div>
+      <div class="vocab-filters" id="vocab-filters"></div>
+      <div class="vocab-list" id="vocab-list"></div>
+    </div>
+
+    <!-- ===== TEXTES ===== -->
+    <div class="section" id="sec-textes">
+      <div class="section-heading">📜 הטקסטים — Les textes</div>
+      <div id="texts-list"></div>
+    </div>
+
+    <!-- ===== RECONSTITUER ===== -->
+    <div class="section" id="sec-recon">
+      <div class="section-heading">🧩 לְשַׁחְזֵר — Reconstituer</div>
+      <p style="font-family:'Crimson Pro',serif;font-style:italic;color:var(--ink-faint);font-size:0.85rem;margin-bottom:14px;direction:ltr;">
+        Appuyer sur les tuiles pour les placer dans l'ordre · appuyer sur une tuile placée pour la retirer
+      </p>
+      <div id="recon-list"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+        <button class="btn btn-red" onclick="checkAllRecon()">✓ בְּדֹק — Vérifier</button>
+        <button class="btn btn-ghost" onclick="resetAllRecon()">↺ אָפֵס — Reset</button>
+      </div>
+    </div>
+
+    <!-- ===== QUIZ ===== -->
+    <div class="section" id="sec-quiz">
+      <div class="section-heading">❓ חִידוֹן — Quiz</div>
+      <div class="quiz-wrapper">
+        <div id="quiz-area"></div>
+        <div class="bilan-card" id="quiz-bilan">
+          <div class="bilan-big" id="bilan-score-txt">—</div>
+          <div class="bilan-pct" id="bilan-pct-txt">—</div>
+          <div class="bilan-msg" id="bilan-msg-txt">—</div>
+          <div class="error-review" id="bilan-errors"></div>
+          <button class="btn btn-red btn-full" style="margin-top:16px;" onclick="initQuiz()">↺ שוב — Rejouer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BILAN ===== -->
+    <div class="section" id="sec-bilan">
+      <div class="section-heading">📊 בִּילָן — Bilan</div>
+      <div id="bilan-content"></div>
+
+      <!-- iOS Install tip -->
+      <div class="ios-tip" id="ios-tip">
+        <strong>📲 Installer sur iPad / iPhone :</strong><br>
+        1. Appuyer sur le bouton <strong>Partager</strong> ⬆️ en bas de Safari<br>
+        2. Choisir <strong>« Sur l'écran d'accueil »</strong><br>
+        3. L'app fonctionne <strong>hors-ligne</strong> une fois installée !
+      </div>
+    </div>
+
+  </div><!-- /app-content -->
+
+  <!-- BOTTOM NAV -->
+  <div id="app-nav">
+    <div class="nav-item active" onclick="switchTab('vocab',this)" id="nav-vocab">
+      <span class="nav-icon">📖</span>
+      <span class="nav-label">מילים</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('textes',this)" id="nav-textes">
+      <span class="nav-icon">📜</span>
+      <span class="nav-label">טקסטים</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('recon',this)" id="nav-recon">
+      <span class="nav-icon">🧩</span>
+      <span class="nav-label">שחזור</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('quiz',this)" id="nav-quiz">
+      <span class="nav-icon">❓</span>
+      <span class="nav-label">חידון</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('bilan',this)" id="nav-bilan">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">בילן</span>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const VOCAB = [
+  { heb:"לְהַטְמִיעַ", fr:"assimiler", cat:"פעלים", n:1 },
+  { heb:"לְהַעֲצִים", fr:"renforcer", cat:"פעלים", n:3 },
+  { heb:"לְהַמְחִישׁ", fr:"illustrer", cat:"פעלים", n:6 },
+  { heb:"לְחוֹלֵל", fr:"engendrer", cat:"פעלים", n:10 },
+  { heb:"לְהָפִיק", fr:"produire / extraire", cat:"פעלים", n:16 },
+  { heb:"לְהַתְווֹת", fr:"tracer / esquisser", cat:"פעלים", n:29 },
+  { heb:"מְגַמָּה", fr:"tendance", cat:"שמות", n:2 },
+  { heb:"הַשְׁלָכוֹת", fr:"conséquences", cat:"שמות", n:5 },
+  { heb:"פּוֹטֶנְצִיאַל", fr:"potentiel", cat:"שמות", n:7 },
+  { heb:"פַּעַר", fr:"écart", cat:"שמות", n:22 },
+  { heb:"חָזוֹן", fr:"vision", cat:"שמות", n:29 },
+  { heb:"שָׁנוּי בְּמַחְלוֹקֶת", fr:"controversé", cat:"תואר", n:2 },
+  { heb:"תַּקְדִּימִי", fr:"sans précédent", cat:"תואר", n:10 },
+  { heb:"פּוֹטֶנְצִיאָלִי", fr:"potentiel (adj.)", cat:"תואר", n:14 },
+  { heb:"מוּפְשָׁט", fr:"abstrait", cat:"תואר", n:19 },
+  { heb:"יִתְרָה מִכָּךְ", fr:"de plus / en outre", cat:"קישור", n:2 },
+  { heb:"מֵאִידָךְ", fr:"d'un autre côté", cat:"קישור", n:3 },
+  { heb:"עַל אַחַת כַּמָּה וְכַמָּה", fr:"à plus forte raison", cat:"קישור", n:9 },
+  { heb:"לְפִיכָךְ", fr:"par conséquent", cat:"קישור", n:15 },
+  { heb:"תַּכְלִיס", fr:"concrètement / en vrai", cat:"סלנג", n:6 },
+  { heb:"חַי בְּסֶרֶט", fr:"déconnecté / il rêve", cat:"סלנג", n:9 },
+  { heb:"אֵשׁ", fr:"super / génial (feu !)", cat:"סלנג", n:10 },
+  { heb:"אֵין הַנַּחְתּוֹם מֵעִיד עַל עִיסָּתוֹ", fr:"on ne peut être juge et partie", cat:"ביטויים", n:3 },
+  { heb:"אֶבֶן נֶגֶף", fr:"un obstacle", cat:"ביטויים", n:9 },
+  { heb:"יֵשׁ רַגְלַיִם לַדָּבָר", fr:"il y a des raisons de croire", cat:"ביטויים", n:13 },
+  { heb:"מֵעֵז יָצָא מָתוֹק", fr:"un bien sorti d'un mal", cat:"ביטויים", n:15 },
+  { heb:"נִכְנַס בְּעֹבִי הַקּוֹרָה", fr:"approfondir le sujet", cat:"ביטויים", n:16 },
+  { heb:"בְּכֹבֶד רֹאשׁ", fr:"avec sérieux", cat:"ביטויים", n:19 },
+  { heb:"לְלֹא כַּחַל וְשָׂרַק", fr:"sans fioritures / tel quel", cat:"ביטויים", n:20 },
+];
+
+const TEXTS = [
+  {
+    num:"טקסט 1", title:"מָהִי הַבִּינָה הַמְּלָאכוּתִית؟", titleFr:"Qu'est-ce que l'IA ?",
+    heb:"הַבִּינָה הַמְּלָאכוּתִית <hl>חוֹלֶלֶת</hl> <hl>מְגַמָּה</hl> <hl>תַּקְדִּימִית</hl> בְּכָל תְּחוּמֵי הַחַיִּים. <hl>לְלֹא כַּחַל וְשָׂרַק</hl> — הַ<hl>פּוֹטֶנְצִיאַל</hl> שֶׁלָּהּ עֲצוּם, אֲבָל הַ<hl>הַשְׁלָכוֹת</hl> עֲדַיִין <hl>שְׁנוּיוֹת בְּמַחְלוֹקֶת</hl>. <hl>יֵשׁ רַגְלַיִם לַדָּבָר</hl> שֶׁהִיא מְשַׁנָּה אֶת הַחֶבְרָה — <hl>לְפִיכָךְ</hl>, מִן הָרָאוּי לְ<hl>הִיכָּנֵס בְּעֹבִי הַקּוֹרָה</hl> וְלִבְחֹן זֹאת <hl>בְּכֹבֶד רֹאשׁ</hl>.",
+    fr:"L'intelligence artificielle engendre une tendance sans précédent dans tous les domaines de la vie. Sans fioritures — son potentiel est immense, mais ses conséquences restent controversées. Il y a des raisons de croire qu'elle transforme la société — par conséquent, il convient d'approfondir le sujet et de l'examiner avec sérieux."
+  },
+  {
+    num:"טקסט 2", title:"פַּעַר הַגִּילָאִים", titleFr:"L'écart entre les générations",
+    heb:"<hl>תַּכְלִיס</hl> — הַ<hl>פַּעַר</hl> בֵּין הַדּוֹרוֹת הוּא <hl>מוּפְשָׁט</hl> אֲבָל מוּחָשִׁי. הַצְּעִירִים <hl>מַטְמִיעִים</hl> אוֹתָהּ בְּקַלּוּת <hl>אֵשׁ</hl> — <hl>עַל אַחַת כַּמָּה וְכַמָּה</hl> כְּשֶׁמְּדוּבָּר בַּדּוֹר שֶׁגָּדַל עִם מָסָכִים. <hl>מֵאִידָךְ</hl>, הַמְּבֻגָּרִים רוֹאִים בָּהּ <hl>אֶבֶן נֶגֶף</hl>. <hl>יִתְרָה מִכָּךְ</hl>, <hl>אֵין הַנַּחְתּוֹם מֵעִיד עַל עִיסָּתוֹ</hl> — כָּל דּוֹר צָרִיךְ לְ<hl>הַתְווֹת</hl> אֶת דַּרְכּוֹ.",
+    fr:"Concrètement — l'écart entre les générations est abstrait mais tangible. Les jeunes l'assimilent facilement et avec enthousiasme — à plus forte raison quand il s'agit de la génération qui a grandi avec les écrans. D'un autre côté, les plus âgés y voient un obstacle. De plus, on ne peut être juge et partie — chaque génération doit tracer son propre chemin."
+  },
+  {
+    num:"טקסט 3", title:"פִּתָּרוֹן נֵס אוֹ מִלְכֹּדֶת؟", titleFr:"Solution miracle ou piège ?",
+    heb:"הַ<hl>חָזוֹן</hl> שֶׁל ה-AI כְּ\"פִּתָּרוֹן נֵס\" הוּא <hl>פּוֹטֶנְצִיאָלִי</hl> אֲבָל מְסֻכָּן. <hl>מֵעֵז יָצָא מָתוֹק</hl> — הַבִּינָה הַמְּלָאכוּתִית אָכֵן <hl>מְמַחֶשֶׁת</hl> אֶת הַבִּלְתִּי אֶפְשָׁרִי. אֲבָל <hl>תַּכְלִיס</hl>, מִי שֶׁמַּאֲמִין שֶׁהִיא תִּפְתֹּר הַכֹּל — <hl>חַי בְּסֶרֶט</hl>! <hl>לְפִיכָךְ</hl>, הַ<hl>הַשְׁלָכוֹת</hl> הַחֶבְרָתִיּוֹת דּוֹרְשׁוֹת מִמֶּנּוּ לְ<hl>הַעֲצִים</hl> אֶת הַבִּקּוֹרֶת.",
+    fr:"La vision de l'IA comme 'solution miracle' est potentielle mais dangereuse. Un bien est sorti d'un mal — l'IA illustre effectivement ce qui semblait impossible. Mais concrètement, celui qui croit qu'elle résoudra tout — est déconnecté ! Par conséquent, les conséquences sociales nous demandent de renforcer l'esprit critique."
+  },
+  {
+    num:"טקסט 4", title:"מוּסִיקָה וְאִינְטֶרַקְצְיָה", titleFr:"Musique et interaction Homme-Machine",
+    heb:"בְּמוּסִיקָה, הַבִּינָה הַמְּלָאכוּתִית <hl>מְפִיקָה</hl> יְצִירוֹת מַדְהִימוֹת. הִיא <hl>מַתְווָה</hl> מַנְגִינוֹת שֶׁ<hl>מְמַחִישׁוֹת</hl> אֶת הַ<hl>חָזוֹן</hl> הַיּוֹצְרָתִי — <hl>יִתְרָה מִכָּךְ</hl>, הִיא <hl>מַעֲצִימָה</hl> אֶת הָאָדָם. אֲבָל <hl>תַּכְלִיס</hl> — הַנְּגִיעָה הָאֱנוֹשִׁית הִיא הַ<hl>פַּעַר</hl> שֶׁאַף <hl>מְגַמָּה</hl> לֹא תְּגַשֵּׁר עָלָיו. <hl>לְפִיכָךְ</hl> — אָדָם עִם מְכוֹנָה, לֹא מוּל מְכוֹנָה.",
+    fr:"En musique, l'IA produit des œuvres époustouflantes. Elle esquisse des mélodies qui illustrent la vision créatrice de l'homme — de plus, elle le renforce. Mais concrètement — la touche humaine est l'écart qu'aucune tendance ne comblera. Par conséquent — l'homme avec la machine, pas contre elle."
+  }
+];
+
+const RECON = [
+  { num:"1", label:"מהות ה-AI", words:["הַבִּינָה","הַמְּלָאכוּתִית","חוֹלֶלֶת","מְגַמָּה","תַּקְדִּימִית"], fr:"L'IA engendre une tendance sans précédent." },
+  { num:"2", label:"פַּעַר הַגִּילָאִים", words:["הַצְּעִירִים","מַטְמִיעִים","אוֹתָהּ","בְּקַלּוּת","אֵשׁ"], fr:"Les jeunes l'assimilent facilement — génial !" },
+  { num:"3", label:"פִּתָּרוֹן נֵס", words:["מִי","שֶׁמַּאֲמִין","שֶׁהִיא","תִּפְתֹּר","הַכֹּל","חַי","בְּסֶרֶט"], fr:"Celui qui croit qu'elle résoudra tout est déconnecté !" },
+  { num:"4", label:"מוּסִיקָה", words:["אָדָם","עִם","מְכוֹנָה","לֹא","מוּל","מְכוֹנָה"], fr:"L'homme avec la machine, pas contre elle." }
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let score=0, okCount=0, koCount=0, streak=0;
+let quizQ=[], quizIdx=0, quizErrors=[];
+let activeCats = new Set(["פעלים","שמות","תואר","קישור","סלנג","ביטויים"]);
+let deferredInstall = null;
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));
+  u.lang = "he-IL"; u.rate = 0.82; u.pitch = 1.05;
+  speechSynthesis.speak(u);
+}
+
+function updateScore() {
+  document.getElementById('sc-score').textContent = score;
+  document.getElementById('sc-ok').textContent = okCount;
+  document.getElementById('sc-ko').textContent = koCount;
+  document.getElementById('sc-streak').textContent = streak;
+  const t = okCount + koCount;
+  document.getElementById('sc-fill').style.width = (t>0 ? Math.round(okCount/t*100) : 0) + '%';
+}
+
+function saveState() {
+  try { localStorage.setItem('b22_score', JSON.stringify({score,okCount,koCount,streak})); } catch(e){}
+}
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('b22_score')||'{}');
+    if (s.score) { score=s.score; okCount=s.okCount; koCount=s.koCount; streak=s.streak; updateScore(); }
+  } catch(e){}
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function switchTab(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('app-content').scrollTop = 0;
+  if (id==='bilan') buildBilan();
+}
+
+/* ============================================================
+   VOCAB
+   ============================================================ */
+function buildVocabFilters() {
+  const cats = ["פעלים","שמות","תואר","קישור","סלנג","ביטויים"];
+  const lbl = {"פעלים":"Verbes","שמות":"Noms","תואר":"Adj.","קישור":"Liaisons","סלנג":"Slang","ביטויים":"Expressions"};
+  const el = document.getElementById('vocab-filters');
+  cats.forEach(c => {
+    const p = document.createElement('span');
+    p.className = `filter-pill fp-${c}`;
+    p.textContent = `${c} · ${lbl[c]}`;
+    p.addEventListener('click', () => {
+      if(activeCats.has(c)) { activeCats.delete(c); p.classList.add('off'); }
+      else { activeCats.add(c); p.classList.remove('off'); }
+      buildVocabList();
+    });
+    el.appendChild(p);
+  });
+}
+
+function buildVocabList() {
+  const list = document.getElementById('vocab-list');
+  list.innerHTML = '';
+  VOCAB.filter(w => activeCats.has(w.cat)).forEach((w, i) => {
+    const card = document.createElement('div');
+    card.className = `vcard cat-${w.cat}`;
+    card.innerHTML = `
+      <button class="vcard-audio" onclick="event.stopPropagation();speak('${w.heb}')" aria-label="Écouter">🔊</button>
+      <div class="vcard-body">
+        <span class="vcard-heb">${w.heb}</span>
+        <div class="vcard-meta">
+          <span class="vcard-badge badge-${w.cat}">${w.cat} n°${w.n}</span>
+        </div>
+        <div class="vcard-fr">${w.fr}</div>
+      </div>
+      <span class="vcard-chevron">▼</span>
+    `;
+    card.addEventListener('click', () => {
+      card.classList.toggle('open');
+      if(card.classList.contains('open')) speak(w.heb);
+    });
+    list.appendChild(card);
+  });
+}
+
+/* ============================================================
+   TEXTS
+   ============================================================ */
+function buildTexts() {
+  const c = document.getElementById('texts-list');
+  TEXTS.forEach((t, i) => {
+    const hebHtml = t.heb.replace(/<hl>(.*?)<\/hl>/g, (_,w) =>
+      `<span class="word-hl" onclick="speak('${w.replace(/'/g,"&#39;")}')">${w}</span>`
+    );
+    const div = document.createElement('div');
+    div.className = 'text-card';
+    div.innerHTML = `
+      <div class="text-card-header">
+        <div>
+          <div class="text-card-title">${t.title}</div>
+          <div class="text-card-subtitle">${t.num} — ${t.titleFr}</div>
+        </div>
+      </div>
+      <div class="text-card-body">
+        <div class="text-heb" dir="rtl">${hebHtml}</div>
+        <div class="text-fr" id="tfr-${i}">${t.fr}</div>
+      </div>
+      <div class="text-card-actions">
+        <button class="btn btn-dark" onclick="speak('${t.heb.replace(/<[^>]+>/g,'').replace(/'/g,"&#39;")}')">🔊 הַקְשֵׁב</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('tfr-${i}').classList.toggle('show')">🇫🇷 תַּרְגּוּם</button>
+      </div>
+    `;
+    c.appendChild(div);
+    if(i < TEXTS.length-1) {
+      const orn = document.createElement('div');
+      orn.className = 'ornament'; orn.textContent = '✦';
+      c.appendChild(orn);
+    }
+  });
+}
+
+/* ============================================================
+   RECONSTITUER
+   ============================================================ */
+function buildRecon() {
+  const c = document.getElementById('recon-list');
+  c.innerHTML = '';
+  RECON.forEach((s, si) => {
+    const shuffled = [...s.words].sort(()=>Math.random()-0.5);
+    const div = document.createElement('div');
+    div.className = 'recon-card';
+    div.innerHTML = `
+      <div class="recon-card-header">
+        <div class="recon-num">משפט ${s.num} — ${s.label}</div>
+        <div class="recon-hint">🇫🇷 ${s.fr}</div>
+      </div>
+      <div class="recon-body">
+        <div class="drop-zone" id="dz-${si}"></div>
+        <div class="tiles-pool" id="pool-${si}"></div>
+        <div class="recon-status" id="rs-${si}"></div>
+      </div>
+    `;
+    c.appendChild(div);
+
+    const dz = div.querySelector(`#dz-${si}`);
+    const pool = div.querySelector(`#pool-${si}`);
+
+    // Add placeholder
+    addPlaceholder(dz);
+
+    shuffled.forEach((w, wi) => {
+      const tile = createTile(w, si, wi, pool, dz);
+      pool.appendChild(tile);
+    });
+  });
+}
+
+function createTile(word, si, wi, poolEl, dzEl) {
+  const tile = document.createElement('div');
+  tile.className = 'tile';
+  tile.textContent = word;
+  tile.dataset.word = word;
+  tile.dataset.si = si;
+  tile.dataset.wi = wi;
+  tile.id = `tile-${si}-${wi}`;
+  tile.addEventListener('click', () => {
+    // Move to drop zone
+    poolEl.querySelector(`#tile-${si}-${wi}`)?.classList.add('hidden');
+    addTileToDZ(word, si, wi, dzEl, poolEl);
+    clearStatus(si);
+  });
+  return tile;
+}
+
+function addPlaceholder(dz) {
+  if(!dz.querySelector('.dz-placeholder')) {
+    const ph = document.createElement('span');
+    ph.className = 'dz-placeholder';
+    ph.textContent = '← הקש על המילים בסדר הנכון';
+    dz.appendChild(ph);
+  }
+}
+
+function addTileToDZ(word, si, wi, dz, pool) {
+  const ph = dz.querySelector('.dz-placeholder');
+  if(ph) ph.remove();
+
+  const placed = document.createElement('div');
+  placed.className = 'tile placed';
+  placed.textContent = word;
+  placed.addEventListener('click', () => {
+    // Return to pool
+    placed.remove();
+    const orig = document.getElementById(`tile-${si}-${wi}`);
+    if(orig) orig.classList.remove('hidden');
+    if(!dz.querySelector('.tile')) addPlaceholder(dz);
+    clearStatus(si);
+    dz.classList.remove('correct','wrong');
+  });
+  dz.appendChild(placed);
+}
+
+function clearStatus(si) {
+  const s = document.getElementById(`rs-${si}`);
+  if(s) { s.textContent=''; s.className='recon-status'; }
+}
+
+function checkAllRecon() {
+  RECON.forEach((s, si) => {
+    const dz = document.getElementById(`dz-${si}`);
+    const st = document.getElementById(`rs-${si}`);
+    const placed = Array.from(dz.querySelectorAll('.tile.placed')).map(t=>t.textContent);
+    dz.classList.remove('correct','wrong');
+    if(!placed.length) { st.textContent='⚠️ ריק — Vide'; st.className='recon-status ko'; return; }
+    const ok = placed.join(' ')===s.words.join(' ');
+    if(ok) {
+      dz.classList.add('correct');
+      st.textContent='✓ נָכוֹן ! — Correct !'; st.className='recon-status ok';
+      score+=10; okCount++; streak++;
+    } else {
+      dz.classList.add('wrong');
+      st.innerHTML=`✗ תשובה נכונה : ${s.words.join(' ')}`; st.className='recon-status ko';
+      koCount++; streak=0;
+    }
+    updateScore(); saveState();
+  });
+}
+
+function resetAllRecon() { buildRecon(); }
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+function initQuiz() {
+  quizQ = [...VOCAB].sort(()=>Math.random()-0.5).slice(0,15).map(w => {
+    const wrong = VOCAB.filter(v=>v.heb!==w.heb).sort(()=>Math.random()-0.5).slice(0,3);
+    return { word:w, choices:[w,...wrong].sort(()=>Math.random()-0.5) };
+  });
+  quizIdx=0; quizErrors=[];
+  document.getElementById('quiz-bilan').classList.remove('show');
+  renderQuizQ();
+}
+
+function renderQuizQ() {
+  const area = document.getElementById('quiz-area');
+  area.innerHTML='';
+  if(quizIdx>=quizQ.length) { showQuizBilan(); return; }
+  const q = quizQ[quizIdx];
+  const pct = Math.round(quizIdx/quizQ.length*100);
+
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
+    <div class="quiz-counter">שְׁאֵלָה ${quizIdx+1} / ${quizQ.length}</div>
+    <div class="quiz-card">
+      <div class="quiz-word">${q.word.heb}</div>
+      <div class="quiz-badge-row">
+        <span class="vcard-badge badge-${q.word.cat}">${q.word.cat} n°${q.word.n}</span>
+        <button class="quiz-audio-btn" onclick="speak('${q.word.heb.replace(/'/g,"&#39;")}')">🔊 הַקְשֵׁב</button>
+      </div>
+      <div class="choices-grid" id="choices"></div>
+      <div class="quiz-feedback" id="qfb"></div>
+    </div>
+  `;
+  area.appendChild(wrap);
+
+  const cg = document.getElementById('choices');
+  q.choices.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className='choice'; btn.textContent=ch.fr;
+    btn.addEventListener('click', ()=>answerQ(ch,q,btn));
+    cg.appendChild(btn);
+  });
+}
+
+function answerQ(chosen, q, btn) {
+  document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('qfb');
+  fb.classList.add('show');
+  if(chosen.heb===q.word.heb) {
+    btn.classList.add('correct-ans');
+    fb.textContent='✓ נָכוֹן — Bravo !'; fb.className='quiz-feedback show ok';
+    score+=5; okCount++; streak++;
+  } else {
+    btn.classList.add('wrong-ans');
+    document.querySelectorAll('.choice').forEach(b=>{ if(b.textContent===q.word.fr) b.classList.add('correct-ans'); });
+    fb.textContent=`✗ נָכוֹן: ${q.word.fr}`; fb.className='quiz-feedback show ko';
+    koCount++; streak=0; quizErrors.push(q.word);
+  }
+  updateScore(); saveState();
+  setTimeout(()=>{ quizIdx++; renderQuizQ(); }, 1600);
+}
+
+function showQuizBilan() {
+  const tot=quizQ.length, ok=tot-quizErrors.length, pct=Math.round(ok/tot*100);
+  document.getElementById('bilan-score-txt').textContent=`${ok} / ${tot}`;
+  document.getElementById('bilan-pct-txt').textContent=`${pct}%`;
+  document.getElementById('bilan-msg-txt').textContent =
+    pct>=90?'🏆 מְצוּיָן — Excellent !':
+    pct>=70?'👍 טוֹב מְאוֹד — Très bien !':
+    pct>=50?'📖 עוֹד קְצָת — Encore un effort !':
+    '💪 הֲמִשֵׁךְ לִלְמוֹד — Continue !';
+  const el=document.getElementById('bilan-errors');
+  el.innerHTML='';
+  if(quizErrors.length) {
+    const t=document.createElement('div'); t.className='error-review-title';
+    t.textContent=`שְׁגִיאוֹת (${quizErrors.length}) — À revoir :`; el.appendChild(t);
+    quizErrors.forEach(w=>{
+      const d=document.createElement('div'); d.className='err-item';
+      d.innerHTML=`<span class="err-heb">${w.heb}</span>
+        <button class="btn btn-dark" style="padding:4px 8px;font-size:0.72rem;" onclick="speak('${w.heb.replace(/'/g,"&#39;")}')">🔊</button>
+        <span class="err-fr">${w.fr}</span>`;
+      el.appendChild(d);
+    });
+  }
+  document.getElementById('quiz-bilan').classList.add('show');
+}
+
+/* ============================================================
+   BILAN
+   ============================================================ */
+function buildBilan() {
+  const c = document.getElementById('bilan-content');
+  const t=okCount+koCount, pct=t>0?Math.round(okCount/t*100):0;
+  const cats=["פעלים","שמות","תואר","קישור","סלנג","ביטויים"];
+  const lbl={"פעלים":"Verbes","שמות":"Noms","תואר":"Adjectifs","קישור":"Liaisons","סלנג":"Slang","ביטויים":"Expressions"};
+
+  c.innerHTML=`
+    <div class="global-stat-grid">
+      <div class="stat-box"><div class="stat-val">${score}</div><div class="stat-lbl">נְקוּדּוֹת · Points</div></div>
+      <div class="stat-box"><div class="stat-val">${pct}%</div><div class="stat-lbl">דִּיּוּק · Précision</div></div>
+      <div class="stat-box"><div class="stat-val">${okCount}</div><div class="stat-lbl">✓ נָכוֹן · Corrects</div></div>
+      <div class="stat-box"><div class="stat-val">${streak}</div><div class="stat-lbl">🔥 רֶצֶף · Série</div></div>
+    </div>
+    <div class="cat-summary">
+      ${cats.map(cat=>{
+        const n=VOCAB.filter(v=>v.cat===cat).length;
+        return `<div class="cat-row">
+          <span class="vcard-badge badge-${cat}">${cat} · ${lbl[cat]}</span>
+          <span style="font-family:'Crimson Pro',serif;font-size:0.85rem;color:var(--ink-faint);">${n} מִלִּים</span>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn btn-red btn-full" onclick="initQuiz();switchTab('quiz',document.getElementById('nav-quiz'))">❓ חִידוֹן חָדָשׁ — Nouveau quiz</button>
+      <button class="btn btn-ghost btn-full" onclick="resetAllRecon();switchTab('recon',document.getElementById('nav-recon'))">🧩 לְשַׁחְזֵר מֵחָדָשׁ</button>
+      <button class="btn btn-ghost btn-full" onclick="switchTab('vocab',document.getElementById('nav-vocab'))">📖 אוצר מילים</button>
+    </div>
+    <div style="height:12px;"></div>
+  `;
+
+  // Show iOS tip on Safari mobile
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true;
+  if(isIOS && isSafari && !isStandalone) {
+    document.getElementById('ios-tip').classList.add('show');
+  }
+}
+
+/* ============================================================
+   PWA INSTALL
+   ============================================================ */
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  const { outcome } = await deferredInstall.userChoice;
+  if(outcome==='accepted') document.getElementById('install-banner').classList.remove('show');
+  deferredInstall = null;
+});
+
+document.getElementById('install-close').addEventListener('click', () => {
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+/* ============================================================
+   SERVICE WORKER (offline support)
+   ============================================================ */
+if('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'b22-v1';
+    const FONTS = [
+      'https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@300;400;600;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap'
+    ];
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(FONTS)).catch(()=>{}));
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', e => {
+      e.waitUntil(caches.keys().then(keys =>
+        Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))
+      ));
+      self.clients.claim();
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(
+        caches.match(e.request).then(cached => cached || fetch(e.request).catch(() => new Response('', {status:503})))
+      );
+    });
+  `;
+  const swBlob = new Blob([swCode], {type:'application/javascript'});
+  const swURL = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL).catch(()=>{});
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+loadState();
+buildVocabFilters();
+buildVocabList();
+buildTexts();
+buildRecon();
+initQuiz();
+updateScore();
+</script>
+</body>
+</html>
